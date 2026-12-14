@@ -9,6 +9,7 @@ function createCalculator() {
   let left = null;
   let entering = true;
   let repeat = null;
+  let percent = null;
 
   function read() {
     return { value, expression, error, pending };
@@ -20,6 +21,7 @@ function createCalculator() {
     left = null;
     entering = true;
     repeat = null;
+    percent = null;
   }
 
   function recall(saved) {
@@ -39,9 +41,21 @@ function createCalculator() {
     return String(display(number)).replace(".", ",").replace(/-/g, "−");
   }
 
+  function operationLabel() {
+    return label(left) + " " + signs[pending];
+  }
+
+  function operand() {
+    return percent?.amount ?? (entering ? parseDecimal(value) : left);
+  }
+
   function input(key) {
     if (!entering || error) {
       if (!pending) reset();
+      else if (percent) {
+        percent = null;
+        expression = operationLabel();
+      }
       value = "0";
       entering = true;
     }
@@ -57,6 +71,11 @@ function createCalculator() {
   }
 
   function toggleSign() {
+    if (percent) {
+      const { n, d } = percent.rate;
+      applyPercent({ n: -n, d });
+      return;
+    }
     if (!entering && pending) {
       value = "0";
       entering = true;
@@ -100,6 +119,18 @@ function createCalculator() {
     return Number.isFinite(rounded) ? rounded : number;
   }
 
+  function applyPercent(rate) {
+    // Для наценки и скидки доля берётся от левого операнда.
+    const amount = pending === "+" || pending === "-"
+      ? fraction(left.n * rate.n, left.d * rate.d * 100n)
+      : fraction(rate.n, rate.d * 100n);
+    if (!pending) left = amount;
+    percent = { rate, amount };
+    repeat = null;
+    expression = (pending ? operationLabel() + " " : "") + label(rate) + " %";
+    show(amount);
+  }
+
   function calculate(operation, b) {
     const a = left;
     if (operation === "/" && b.n === 0n) {
@@ -115,7 +146,11 @@ function createCalculator() {
       case "/": left = fraction(a.n * b.d, a.d * b.n); break;
     }
 
-    const result = display(left);
+    show(left);
+  }
+
+  function show(number) {
+    const result = display(number);
     if (!Number.isFinite(result)) {
       reset();
       error = "Число слишком большое";
@@ -126,31 +161,32 @@ function createCalculator() {
   }
 
   function chooseOperation(key) {
-    if (entering) {
-      const operand = parseDecimal(value);
-      if (pending) calculate(pending, operand);
-      else left = operand;
+    if (entering || percent) {
+      if (pending) calculate(pending, operand());
+      else left = operand();
       if (error) return;
     }
     pending = key;
-    expression = label(left) + " " + signs[key];
+    expression = operationLabel();
     entering = false;
     repeat = null;
+    percent = null;
   }
 
   function equals() {
-    if (pending) {
-      repeat = { operation: pending, right: entering ? parseDecimal(value) : left };
+    if (pending) repeat = { operation: pending, right: operand() };
+    if (!repeat && !percent) return;
+
+    if (repeat) {
+      const a = left;
+      const { operation, right } = repeat;
+      calculate(operation, right);
+      if (error) return;
+      if (!percent) expression = label(a) + " " + signs[operation] + " " + label(right);
     }
-    if (!repeat) return;
-
-    const a = left;
-    const { operation, right } = repeat;
-    calculate(operation, right);
-    if (error) return;
-
-    expression = label(a) + " " + signs[operation] + " " + label(right) + " =";
+    expression += " =";
     pending = "";
+    percent = null;
   }
 
   function press(key) {
@@ -160,6 +196,8 @@ function createCalculator() {
       input(key);
     } else if (error) {
       return read();
+    } else if (key === "%" && (entering || !pending)) {
+      applyPercent(operand());
     } else if (key === "sign") {
       toggleSign();
     } else if (key === "back" && entering) {
