@@ -9,7 +9,9 @@ const { execFileSync } = require("node:child_process");
 const manifest = ".room/installation.json";
 const files = [
   ".room/roles/main.md", ".room/roles/developer.md", ".room/roles/reviewer.md",
-  ".room/workflows/task.md", ".room/templates/task.md", ".room/templates/decision.md",
+  ".room/workflows/task.md", ".room/workflows/documentation.md",
+  ".room/templates/task.md", ".room/templates/contract.md", ".room/templates/module.md",
+  ".room/templates/function.md", ".room/templates/decision.md",
   ".room/templates/proposal.md", ".room/templates/report.md", ".agents/skills/room/SKILL.md",
 ];
 const dirs = [".room", ".agents", ".agents/skills", ".agents/skills/room",
@@ -39,8 +41,9 @@ function instructions(branch) {
     "В другой рабочей копии читай карточку из основной ветки через `git show`, подставив её имя и путь к карточке.",
     "Для небольших правок карточка не нужна. Распределение работы ручное, одна основная роль на чат.",
     "Для передачи задачи прочитай [порядок работы](.room/workflows/task.md) и свою роль.",
+    "Следуй [правилам документирования](.room/workflows/documentation.md) при постановке, изменении интерфейсов и приёмке.",
     "",
-    "- [Основной чат](.room/roles/main.md) ведёт карточки и принимает изменения. Это роль по умолчанию.",
+    "- [Основной чат](.room/roles/main.md) — роль по умолчанию. Ведёт карточки, принимает изменения и выполняет обязанности менеджера, архитектора и библиотекаря.",
     "- [Разработка](.room/roles/developer.md) работает в отдельном worktree.",
     "- [Проверка](.room/roles/reviewer.md) независимо проверяет конкретный коммит без правок.",
     "",

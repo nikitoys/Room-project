@@ -4,12 +4,22 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
-const { join } = require("node:path");
+const { dirname, join } = require("node:path");
+const { createHash } = require("node:crypto");
 const { execFileSync, spawnSync } = require("node:child_process");
 
 const skill = ".agents/skills/room/SKILL.md";
 const template = ".room/templates/task.md";
 const agents = "AGENTS.md";
+const previous = [
+  ".room/roles/main.md", ".room/roles/developer.md", ".room/roles/reviewer.md",
+  ".room/workflows/task.md", template, ".room/templates/decision.md",
+  ".room/templates/proposal.md", ".room/templates/report.md", skill,
+];
+const additions = [
+  ".room/templates/contract.md", ".room/templates/module.md",
+  ".room/templates/function.md", ".room/workflows/documentation.md",
+];
 const read = path => fs.readFileSync(path, "utf8");
 
 function snapshot(root, prefix = "", files = {}) {
@@ -54,6 +64,29 @@ function fixture(t) {
   return { run, source, target, git, files: () => snapshot(cwd) };
 }
 
+function previousInstallation(t) {
+  const project = fixture(t);
+  const hash = text => createHash("sha256").update(text).digest("hex");
+  const block = "<!-- room:start -->\n## Room\n<!-- room:end -->";
+  const files = {};
+  function write(path, text) {
+    const file = project.target(path);
+    fs.mkdirSync(dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+  }
+  for (const path of previous) {
+    const text = "Старая версия " + path;
+    write(path, text);
+    files[path] = hash(text);
+  }
+  write(agents, "До\n" + block + "\nПосле\n");
+  write(".room/installation.json", JSON.stringify({
+    format: 1, branch: "main", createdDirs: [], files,
+    agents: { created: false, addedBreak: false, hash: hash(block) },
+  }));
+  return { ...project, write };
+}
+
 test("Room обновляет шаблон и оставляет правила проекта, роли и карточки при удалении", t => {
   const { run, source, target, files } = fixture(t);
   const role = ".room/roles/local.md";
@@ -67,6 +100,7 @@ test("Room обновляет шаблон и оставляет правила 
   const installed = files();
   assert.match(installed[agents], /<!-- room:start -->[\s\S]*`main`[\s\S]*<!-- room:end -->/);
   assert.equal(JSON.parse(installed[".room/installation.json"]).branch, "main");
+  for (const path of additions) assert.ok(installed[path], path);
   const expected = { ...snapshot(source(""), ".room/"), [skill]: read(source(skill)) };
   for (const [path, content] of Object.entries(expected)) assert.equal(installed[path], content, path);
   assert.equal(installed["source/calculator/index.html"], undefined);
@@ -83,6 +117,32 @@ test("Room обновляет шаблон и оставляет правила 
   assert.deepEqual(files(), {
     [agents]: original + "\nНовое правило\n", [role]: "Аналитик", [card]: "История проекта",
   });
+});
+
+test("Обновление прежней установки добавляет шаблоны и сохраняет документы проекта", t => {
+  const { run, source, files, write } = previousInstallation(t);
+  const docs = {
+    "architecture/contracts/example.md": "Контракт",
+    "architecture/modules/example.md": "Модуль",
+    "documentation/example.md": "Описание функции",
+    "management/tasks/ROOM-042.md": "Карточка",
+  };
+  for (const [path, content] of Object.entries(docs)) write(path, content);
+  run("update", { dry: true });
+  run("update");
+  const updated = files();
+  for (const path of [...previous, ...additions]) assert.equal(updated[path], read(source(path)), path);
+  for (const [path, content] of Object.entries(docs)) assert.equal(updated[path], content, path);
+  assert.match(updated[agents], /^До\n<!-- room:start -->.*<!-- room:end -->\nПосле\n$/s);
+  assert.ok(updated[agents].includes("(.room/workflows/documentation.md)"));
+  run("remove");
+  assert.deepEqual(files(), { ...docs, [agents]: "До\nПосле\n" });
+});
+
+test("При совпадении пути нового шаблона обновление не меняет ни одного файла", t => {
+  const { run, write } = previousInstallation(t);
+  write(".room/templates/function.md", "Свой шаблон проекта");
+  run("update", { fails: true });
 });
 
 test("Повторная установка ничего не меняет, удаление возвращает пустой проект", t => {
