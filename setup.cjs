@@ -1,0 +1,182 @@
+"use strict";
+
+// Запускается из корня проекта-получателя. Ни один путь не берём из его манифеста.
+const fs = require("node:fs");
+const path = require("node:path");
+const { createHash } = require("node:crypto");
+const { execFileSync } = require("node:child_process");
+
+const manifest = ".room/installation.json";
+const files = [
+  ".room/roles/main.md", ".room/roles/developer.md", ".room/roles/reviewer.md",
+  ".room/workflows/task.md", ".room/templates/task.md", ".room/templates/decision.md",
+  ".room/templates/proposal.md", ".room/templates/report.md", ".agents/skills/room/SKILL.md",
+];
+const dirs = [".room", ".agents", ".agents/skills", ".agents/skills/room",
+  ".room/roles", ".room/templates", ".room/workflows"];
+const start = "<!-- room:start -->";
+const end = "<!-- room:end -->";
+const stat = file => fs.lstatSync(file, { throwIfNoEntry: false });
+const hash = text => createHash("sha256").update(text.replaceAll("\r\n", "\n")).digest("hex");
+const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
+
+function read(file) {
+  const info = stat(file);
+  if (!info) return null;
+  if (!info.isFile() || info.nlink !== 1) throw Error("Ожидался обычный файл без ссылок: " + file);
+  const bytes = fs.readFileSync(file);
+  const text = bytes.toString("utf8");
+  if (!Buffer.from(text).equals(bytes) || text.includes("\0")) throw Error("Нужен UTF-8: " + file);
+  return text;
+}
+
+function instructions(branch) {
+  return [
+    start,
+    "## Room",
+    "",
+    "Основная ветка проекта — `" + branch + "`. Актуальные карточки — `management/tasks/ROOM-NNN.md` в этой ветке.",
+    "В другой рабочей копии читай карточку из основной ветки через `git show`, подставив её имя и путь к карточке.",
+    "Для небольших правок карточка не нужна. Распределение работы ручное, одна основная роль на чат.",
+    "Для передачи задачи прочитай [порядок работы](.room/workflows/task.md) и свою роль.",
+    "",
+    "- [Основной чат](.room/roles/main.md) ведёт карточки и принимает изменения. Это роль по умолчанию.",
+    "- [Разработка](.room/roles/developer.md) работает в отдельном worktree.",
+    "- [Проверка](.room/roles/reviewer.md) независимо проверяет конкретный коммит без правок.",
+    "",
+    "Сохраняй чужие правки. Связь с другими чатами и слияние выполняй по явному поручению пользователя.",
+    "",
+    "[Как обновить или отключить Room](https://github.com/nikitoys/Room-project#как-установить-room-в-свой-проект)",
+    end,
+  ].join("\n");
+}
+
+function agents(text, old, next, remove) {
+  const body = text ?? "";
+  const eol = body.includes("\r\n") ? "\r\n" : "\n";
+  const block = instructions(next.branch).replaceAll("\n", eol);
+  next.agents = { created: old ? old.agents.created : text === null, hash: hash(block) };
+  let before = body, after = "";
+  if (old) {
+    const first = body.indexOf(start), last = body.indexOf(end);
+    if (remove && first < 0 && last < 0) return text;
+    if (first < 0 || last < first || first !== body.lastIndexOf(start) || last !== body.lastIndexOf(end)
+        || hash(body.slice(first, last + end.length)) !== old.agents.hash) {
+      throw Error("Блок Room в AGENTS.md изменён. Сохрани свои правила вне блока и восстанови его из Git.");
+    }
+    before = body.slice(0, first);
+    after = body.slice(last + end.length).replace(/^\r?\n/, "");
+    if (old.agents.addedBreak && !after) before = before.replace(/\r?\n$/, "");
+  } else if (body.includes(start) || body.includes(end)) {
+    throw Error("В AGENTS.md есть блок Room без записи об установке.");
+  }
+  if (remove) return old.agents.created && !before && !after ? null : before + after;
+  next.agents.addedBreak = Boolean(before && !before.endsWith("\n"));
+  return before + (next.agents.addedBreak ? eol : "") + block + eol + after;
+}
+
+function apply(changes, missing) {
+  const written = [];
+  const created = [];
+  try {
+    for (const dir of missing) {
+      fs.mkdirSync(dir);
+      created.push(dir);
+    }
+    for (const item of changes) {
+      if (read(item.file) !== item.before) throw Error("Файл изменился во время установки: " + item.file);
+      if (item.before === null) {
+        fs.writeFileSync(item.file, item.after, { flag: "wx" });
+        written.push(item);
+      } else {
+        written.push(item);
+        if (item.after === null) fs.unlinkSync(item.file);
+        else fs.writeFileSync(item.file, item.after);
+      }
+    }
+  } catch (error) {
+    for (const { file, before, after } of written.reverse()) {
+      try {
+        const actual = read(file);
+        if (actual === before) continue;
+        if (before === null && actual === after) fs.unlinkSync(file);
+        else if (before !== null) fs.writeFileSync(file, before);
+      } catch {
+        console.error("Проверь файл после ошибки:", file);
+      }
+    }
+    cleanEmpty(created);
+    throw error;
+  }
+}
+
+function cleanEmpty(created) {
+  for (const dir of created.reverse()) {
+    if (stat(dir)?.isDirectory() && !fs.readdirSync(dir).length) fs.rmdirSync(dir);
+  }
+}
+
+function main(action, ...options) {
+  if (!["install", "update", "remove"].includes(action) || options.some(arg => arg !== "--dry-run")) {
+    throw Error("Из корня своего проекта запусти node ../Room-project/setup.cjs install|update|remove [--dry-run]");
+  }
+  if (!stat(".git") || git("rev-parse", "--show-prefix") || fs.realpathSync(".") === fs.realpathSync(__dirname)) {
+    throw Error("Перейди в корень Git-проекта, к которому нужно подключить Room.");
+  }
+  for (const dir of dirs) {
+    const info = stat(dir);
+    if (info && !info.isDirectory()) throw Error("Вместо каталога найден файл или ссылка: " + dir);
+  }
+  const raw = read(manifest);
+  const old = raw === null ? null : JSON.parse(raw);
+  const remove = action === "remove";
+  if (raw !== null && (old?.format !== 1 || !old.agents || !Array.isArray(old.createdDirs)
+      || typeof old.branch !== "string" || !old.branch || /[\r\n`]/.test(old.branch)
+      || !old.files || Object.keys(old.files).some(file => !files.includes(file)))) {
+    throw Error("Неизвестный формат " + manifest + ". Проверь версию установщика и файл в Git.");
+  }
+  if (!old && action !== "install") throw Error("Нет " + manifest + ". Для ручной установки см. README Room.");
+  if (old && action === "install") return console.log("Room уже установлен. Для обновления выбери update.");
+
+  const branch = old?.branch ?? git("symbolic-ref", "--short", "HEAD");
+  if (!branch || /[\r\n`]/.test(branch)) throw Error("Проверь имя основной ветки.");
+  const missing = remove ? [] : dirs.filter(dir => !stat(dir));
+  const createdDirs = dirs.filter(dir => missing.includes(dir) || old?.createdDirs.includes(dir));
+  const next = { format: 1, branch, createdDirs, files: {} };
+  const changes = [];
+  function plan(file, before, after) {
+    if (before !== after) changes.push({ file, before, after });
+  }
+  for (const file of files) {
+    const local = read(file);
+    const owned = Object.hasOwn(old?.files ?? {}, file);
+    if (remove && (!owned || local === null)) continue;
+    if (!owned && local !== null) throw Error("Уже есть файл проекта: " + file);
+    if (owned && (local === null || hash(local) !== old.files[file])) {
+      throw Error("Локальная правка: " + file + ". Сохрани её отдельно и восстанови исходную версию Room.");
+    }
+    const source = remove ? null : read(path.join(__dirname, file));
+    if (!remove && !source) throw Error("В поставке Room отсутствует " + file);
+    if (!remove) next.files[file] = hash(source);
+    if (remove || !owned || next.files[file] !== old.files[file]) plan(file, local, source);
+  }
+  const rules = read("AGENTS.md");
+  plan("AGENTS.md", rules, agents(rules, old, next, remove));
+  const metadata = JSON.stringify(next, null, 2) + "\n";
+  if (remove || !raw || hash(raw) !== hash(metadata)) plan(manifest, raw, remove ? null : metadata);
+
+  console.log("Проект:", process.cwd(), "· основная ветка:", branch);
+  for (const { file, before, after } of changes) console.log(after === null ? "-" : before === null ? "+" : "~", file);
+  if (options.includes("--dry-run")) return console.log("Предпросмотр. Файлы не изменены.");
+  if (!changes.length) return console.log("Изменений нет.");
+  apply(changes, missing);
+  if (remove) cleanEmpty(createdDirs);
+  console.log("Готово. Проверь git status и сохрани нужные изменения в Git.");
+}
+
+try {
+  main(...process.argv.slice(2));
+} catch (error) {
+  console.error("Room:", error.message);
+  process.exitCode = 1;
+}
