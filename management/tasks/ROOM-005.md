@@ -1,6 +1,6 @@
 # ROOM-005 — Открыть локальную доску и обновить Room без потери истории
 
-- **Состояние** — IN_PROGRESS
+- **Состояние** — REVIEW
 - **Исполнитель** — субагент разработки board
 - **Приоритет и зависимости** — второй, параллельно с [ROOM-004](ROOM-004.md) по [контракту v1](../../architecture/contracts/room-board.md)
 - **Резерв** — .room/board.cjs, .room/.gitignore, setup.cjs, testing/tests/room-*.test.cjs, architecture/modules/room-board.md
@@ -25,4 +25,4 @@
 
 ## Передача
 
-Ветка `codex/room-005`, worktree `room-005/Room-project`. База — коммит назначения в master. Объединение после ROOM-004, затем совместная проверка поставки.
+Ветка `codex/room-005`, worktree `room-005/Room-project`. Субагент review_board проверяет без правок `02ee569` → `633e0af86c33410c2a619d03bff281d58fcc6ea2` по дополнению `d255934`. [Результаты разработки и проверок](../../testing/reports/ROOM-005.md). Объединение после ROOM-004, затем совместная проверка поставки.
