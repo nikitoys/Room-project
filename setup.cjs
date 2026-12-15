@@ -7,7 +7,10 @@ const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 
 const manifest = ".room/installation.json";
+const generator = ".room/board.cjs";
+const snapshot = ".room/board.html";
 const files = [
+  generator, ".room/.gitignore",
   ".room/roles/main.md", ".room/roles/developer.md", ".room/roles/reviewer.md",
   ".room/workflows/task.md", ".room/workflows/documentation.md",
   ".room/templates/task.md", ".room/templates/contract.md", ".room/templates/module.md",
@@ -32,14 +35,16 @@ function read(file) {
   return text;
 }
 
-function instructions(branch) {
+function instructions(branch, taskPrefix) {
   return [
     start,
     "## Room",
     "",
-    "Основная ветка проекта — `" + branch + "`. Актуальные карточки — `management/tasks/ROOM-NNN.md` в этой ветке.",
+    "Основная ветка проекта — `" + branch + "`. Актуальные карточки находятся в `management/tasks/` этой ветки.",
+    "Для новой карточки используй `management/tasks/" + taskPrefix + "-NNN.md` и номер на единицу больше максимального среди ROOM и TASK, от 001. Старые ID сохраняй.",
     "В другой рабочей копии читай карточку из основной ветки через `git show`, подставив её имя и путь к карточке.",
-    "Для небольших правок карточка не нужна. Распределение работы ручное, одна основная роль на чат.",
+    "Для небольших правок карточка не нужна. По поручению пользователя основной чат назначает разных субагентов для разработки и проверки.",
+    "По запросу работай в отдельных чатах. Если субагенты недоступны, передавай задачу вручную. Не запускай фоновых диспетчеров.",
     "Для передачи задачи прочитай [порядок работы](.room/workflows/task.md) и свою роль.",
     "Следуй [правилам документирования](.room/workflows/documentation.md) при постановке, изменении интерфейсов и приёмке.",
     "",
@@ -47,6 +52,7 @@ function instructions(branch) {
     "- [Разработка](.room/roles/developer.md) работает в отдельном worktree.",
     "- [Проверка](.room/roles/reviewer.md) независимо проверяет конкретный коммит без правок.",
     "",
+    "После изменения карточек основной чат обновляет локальную доску из корня основной копии командой `node .room/board.cjs`. Открой `.room/board.html` с диска.",
     "Сохраняй чужие правки. Связь с другими чатами и слияние выполняй по явному поручению пользователя.",
     "",
     "[Как обновить или отключить Room](https://github.com/nikitoys/Room-project#как-установить-room-в-свой-проект)",
@@ -57,7 +63,7 @@ function instructions(branch) {
 function agents(text, old, next, remove) {
   const body = text ?? "";
   const eol = body.includes("\r\n") ? "\r\n" : "\n";
-  const block = instructions(next.branch).replaceAll("\n", eol);
+  const block = instructions(next.branch, next.taskPrefix).replaceAll("\n", eol);
   next.agents = { created: old ? old.agents.created : text === null, hash: hash(block) };
   let before = body, after = "";
   if (old) {
@@ -120,8 +126,11 @@ function cleanEmpty(created) {
 }
 
 function main(action, ...options) {
-  if (!["install", "update", "remove"].includes(action) || options.some(arg => arg !== "--dry-run")) {
-    throw Error("Из корня своего проекта запусти node ../Room-project/setup.cjs install|update|remove [--dry-run]");
+  const extra = options.filter(arg => arg !== "--dry-run");
+  if (!["install", "update", "remove"].includes(action)
+      || (extra.length && (action !== "update" || extra.length !== 1 || !/^--task-prefix=(TASK|ROOM)$/.test(extra[0])))) {
+    throw Error("Из корня своего проекта запусти node ../Room-project/setup.cjs install|update|remove [--dry-run]. "
+      + "Только для update можно добавить --task-prefix=TASK или --task-prefix=ROOM.");
   }
   if (!stat(".git") || git("rev-parse", "--show-prefix") || fs.realpathSync(".") === fs.realpathSync(__dirname)) {
     throw Error("Перейди в корень Git-проекта, к которому нужно подключить Room.");
@@ -135,6 +144,7 @@ function main(action, ...options) {
   const remove = action === "remove";
   if (raw !== null && (old?.format !== 1 || !old.agents || !Array.isArray(old.createdDirs)
       || typeof old.branch !== "string" || !old.branch || /[\r\n`]/.test(old.branch)
+      || (Object.hasOwn(old, "taskPrefix") && !["ROOM", "TASK"].includes(old.taskPrefix))
       || !old.files || Object.keys(old.files).some(file => !files.includes(file)))) {
     throw Error("Неизвестный формат " + manifest + ". Проверь версию установщика и файл в Git.");
   }
@@ -145,7 +155,9 @@ function main(action, ...options) {
   if (!branch || /[\r\n`]/.test(branch)) throw Error("Проверь имя основной ветки.");
   const missing = remove ? [] : dirs.filter(dir => !stat(dir));
   const createdDirs = dirs.filter(dir => missing.includes(dir) || old?.createdDirs.includes(dir));
-  const next = { format: 1, branch, createdDirs, files: {} };
+  const previous = old ? old.taskPrefix ?? "ROOM" : "TASK";
+  const taskPrefix = extra[0]?.split("=")[1] ?? previous;
+  const next = { format: 1, branch, taskPrefix, createdDirs, files: {} };
   const changes = [];
   function plan(file, before, after) {
     if (before !== after) changes.push({ file, before, after });
@@ -163,12 +175,26 @@ function main(action, ...options) {
     if (!remove) next.files[file] = hash(source);
     if (remove || !owned || next.files[file] !== old.files[file]) plan(file, local, source);
   }
+  if (stat(snapshot)) {
+    if (!Object.hasOwn(old?.files ?? {}, generator)) {
+      if (!remove) throw Error("Уже есть файл проекта: " + snapshot);
+    } else if (remove) {
+      // Снимок локален и меняется при каждой сборке. Его нет в манифесте.
+      const content = read(snapshot);
+      // Для remove достаточно самого setup.cjs. Код из проекта не загружаем.
+      const body = content.slice(content.indexOf("\n") + 1);
+      const mark = "<!-- Room board " + hash(body) + " -->";
+      if (content.split(/\r?\n/, 1)[0] === mark) plan(snapshot, content, null);
+      else console.warn("Сохраняю изменённый " + snapshot + ". После удаления исключений Git проверь git status.");
+    }
+  }
   const rules = read("AGENTS.md");
   plan("AGENTS.md", rules, agents(rules, old, next, remove));
   const metadata = JSON.stringify(next, null, 2) + "\n";
   if (remove || !raw || hash(raw) !== hash(metadata)) plan(manifest, raw, remove ? null : metadata);
 
   console.log("Проект:", process.cwd(), "· основная ветка:", branch);
+  if (!remove) console.log("Префикс новых задач:", previous === taskPrefix ? taskPrefix : previous + " → " + taskPrefix);
   for (const { file, before, after } of changes) console.log(after === null ? "-" : before === null ? "+" : "~", file);
   if (options.includes("--dry-run")) return console.log("Предпросмотр. Файлы не изменены.");
   if (!changes.length) return console.log("Изменений нет.");

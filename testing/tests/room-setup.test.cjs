@@ -11,12 +11,16 @@ const { execFileSync, spawnSync } = require("node:child_process");
 const skill = ".agents/skills/room/SKILL.md";
 const template = ".room/templates/task.md";
 const agents = "AGENTS.md";
+const generator = ".room/board.cjs";
+const board = ".room/board.html";
+const manifest = ".room/installation.json";
 const previous = [
   ".room/roles/main.md", ".room/roles/developer.md", ".room/roles/reviewer.md",
   ".room/workflows/task.md", template, ".room/templates/decision.md",
   ".room/templates/proposal.md", ".room/templates/report.md", skill,
 ];
 const additions = [
+  generator, ".room/.gitignore",
   ".room/templates/contract.md", ".room/templates/module.md",
   ".room/templates/function.md", ".room/workflows/documentation.md",
 ];
@@ -44,24 +48,26 @@ function fixture(t) {
   env.GIT_CONFIG_GLOBAL = join(tmp, ".gitconfig");
   fs.writeFileSync(env.GIT_CONFIG_GLOBAL, "");
   execFileSync("git", ["init", "-q", "-b", "main", cwd], { cwd: tmp, env });
-  for (const path of ["setup.cjs", ".room", skill]) {
+  for (const path of ["setup.cjs", ...previous, ...additions]) {
     fs.cpSync(join(__dirname, "../..", path), source(path), { recursive: true });
   }
   fs.mkdirSync(source("source/calculator"), { recursive: true });
   fs.writeFileSync(source("source/calculator/index.html"), "Пример");
 
-  function run(action, { dry = false, fails = false } = {}) {
+  function run(action, { dry = false, fails = false, options = [] } = {}) {
     const before = snapshot(cwd);
-    const args = [source("setup.cjs"), action];
+    const args = [source("setup.cjs"), action, ...options];
     if (dry) args.push("--dry-run");
     const result = spawnSync(process.execPath, args, { cwd, env, encoding: "utf8" });
     assert.ifError(result.error);
     assert.equal(result.signal, null);
     assert.equal(result.status === 0, !fails, action + "\n" + result.stderr + result.stdout);
     if (dry || fails) assert.deepEqual(snapshot(cwd), before);
+    return result.stdout + result.stderr;
   }
   const git = (...args) => execFileSync("git", args, { cwd, env, encoding: "utf8" });
-  return { run, source, target, git, files: () => snapshot(cwd) };
+  const build = () => execFileSync(process.execPath, [generator], { cwd, env });
+  return { run, source, target, git, build, files: () => snapshot(cwd) };
 }
 
 function previousInstallation(t) {
@@ -99,7 +105,12 @@ test("Room обновляет шаблон и оставляет правила 
   run("install");
   const installed = files();
   assert.match(installed[agents], /<!-- room:start -->[\s\S]*`main`[\s\S]*<!-- room:end -->/);
-  assert.equal(JSON.parse(installed[".room/installation.json"]).branch, "main");
+  assert.equal(JSON.parse(installed[manifest]).branch, "main");
+  assert.equal(JSON.parse(installed[manifest]).taskPrefix, "TASK");
+  assert.ok(installed[agents].includes("management/tasks/TASK-NNN.md"));
+  assert.ok(installed[agents].includes("node .room/board.cjs"));
+  assert.ok(installed[agents].includes("субагентов"));
+  assert.equal(installed[board], undefined);
   for (const path of additions) assert.ok(installed[path], path);
   const expected = { ...snapshot(source(""), ".room/"), [skill]: read(source(skill)) };
   for (const [path, content] of Object.entries(expected)) assert.equal(installed[path], content, path);
@@ -135,6 +146,8 @@ test("Обновление прежней установки добавляет 
   for (const [path, content] of Object.entries(docs)) assert.equal(updated[path], content, path);
   assert.match(updated[agents], /^До\n<!-- room:start -->.*<!-- room:end -->\nПосле\n$/s);
   assert.ok(updated[agents].includes("(.room/workflows/documentation.md)"));
+  assert.ok(updated[agents].includes("management/tasks/ROOM-NNN.md"));
+  assert.equal(JSON.parse(updated[manifest]).taskPrefix, "ROOM");
   run("remove");
   assert.deepEqual(files(), { ...docs, [agents]: "До\nПосле\n" });
 });
@@ -200,4 +213,91 @@ test("Установку можно обновить и снять в новом
   assert.match(read(join(clone, template)), /Новый раздел/);
   execFileSync(process.execPath, [source("setup.cjs"), "remove"], { cwd: clone });
   assert.deepEqual(snapshot(clone), { [agents]: "# Правила\r\n", "product.txt": "Данные проекта\r\n" });
+});
+
+test("Выбор префикса меняет соглашение и переживает update, карточки и отчёты сохраняются", t => {
+  const { run, git, write, files, build } = previousInstallation(t);
+  const old = "management/tasks/ROOM-021.md";
+  const report = "testing/reports/ROOM-021.md";
+  write(old, "# ROOM-021 — Пилот\n- **Состояние** — DONE\n[Отчёт](../../testing/reports/ROOM-021.md)");
+  write(report, "[Задача](../../management/tasks/ROOM-021.md)");
+  const before = files();
+  git("symbolic-ref", "HEAD", "refs/heads/feature");
+  const change = { options: ["--task-prefix=TASK"] };
+  assert.match(run("update", { ...change, dry: true }), /ROOM → TASK/);
+  run("update", change);
+  const updated = files();
+  assert.equal(JSON.parse(updated[manifest]).taskPrefix, "TASK");
+  assert.equal(JSON.parse(updated[manifest]).branch, "main");
+  assert.ok(updated[agents].includes("management/tasks/TASK-NNN.md"));
+  assert.ok(updated[agents].includes("максимального среди ROOM и TASK"));
+  run("update");
+  assert.deepEqual(files(), updated);
+
+  write("management/tasks/TASK-022.md", "# TASK-022 — Продолжение\n- **Состояние** — TODO");
+  build();
+  const mixed = files()[board];
+  assert.match(mixed, /Готово <b>1 из 2/);
+  assert.match(run("update", { options: ["--task-prefix=ROOM"] }), /TASK → ROOM/);
+  run("update");
+  const restored = files();
+  assert.ok(restored[agents].includes("management/tasks/ROOM-NNN.md"));
+  assert.equal(JSON.parse(restored[manifest]).taskPrefix, "ROOM");
+  assert.equal(restored[old], before[old]);
+  assert.equal(restored[report], before[report]);
+  assert.equal(restored[board], mixed);
+  run("remove");
+  assert.deepEqual(files(), {
+    [agents]: "До\nПосле\n", [old]: before[old], [report]: before[report],
+    "management/tasks/TASK-022.md": "# TASK-022 — Продолжение\n- **Состояние** — TODO",
+  });
+});
+
+test("Неизвестный или повторный префикс и опция вне update отклоняются до записи", t => {
+  const { run } = fixture(t);
+  const options = ["--task-prefix=ROOM"];
+  run("install", { options, fails: true });
+  run("install");
+  run("update", { options: ["--task-prefix=BUG"], fails: true });
+  run("update", { options: [...options, "--task-prefix=TASK"], fails: true });
+  run("remove", { options, fails: true });
+});
+
+test("Снимок игнорируется Git, не поставляется, пересобирается и снимается вместе с Room", t => {
+  const { run, git, target, source, files, build } = fixture(t);
+  fs.writeFileSync(source(board), "Снимок из другой копии");
+  run("install");
+  assert.equal(files()[board], undefined);
+  build();
+  build();
+  assert.equal(git("check-ignore", board).trim(), board);
+  assert.match(files()[board], /Карточек пока нет/);
+  fs.unlinkSync(source(generator)); // У получателя остался только установщик.
+  assert.match(run("remove", { dry: true }), /- \.room\/board\.html/);
+  run("remove");
+  assert.deepEqual(fs.readdirSync(target("")), [".git"]);
+});
+
+test("При совпадении имён доски обновление прежней установки ничего не меняет", t => {
+  const { run, write, target } = previousInstallation(t);
+  for (const path of [generator, ".room/.gitignore", board]) {
+    write(path, "Файл проекта");
+    run("update", { fails: true });
+    fs.unlinkSync(target(path));
+  }
+});
+
+test("Установщик защищает правки генератора, при удалении оставляет изменённый снимок", t => {
+  const { run, files, target, build } = fixture(t);
+  run("install");
+  const saved = files()[generator];
+  fs.appendFileSync(target(generator), "\n// локально");
+  run("update", { fails: true });
+  run("remove", { fails: true });
+  fs.writeFileSync(target(generator), saved);
+  build();
+  fs.appendFileSync(target(board), "Заметка");
+  const changed = files()[board];
+  assert.match(run("remove"), /Сохраняю изменённый/);
+  assert.deepEqual(files(), { [board]: changed });
 });
