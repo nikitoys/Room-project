@@ -1,6 +1,6 @@
 # ROOM-004 — Вести разработку и независимую проверку из одного чата
 
-- **Состояние** — IN_PROGRESS
+- **Состояние** — REVIEW
 - **Исполнитель** — субагент разработки methodology
 - **Приоритет и зависимости** — первый, параллельно с [ROOM-005](ROOM-005.md) по [контракту v1](../../architecture/contracts/room-board.md)
 - **Резерв** — AGENTS.md, README.md, .agents/skills/room/, .room/roles/, .room/workflows/, .room/templates/, documentation/user/start.md, architecture/README.md
@@ -25,4 +25,4 @@
 
 ## Передача
 
-Ветка `codex/room-004`, worktree `room-004/Room-project`. База — коммит назначения в master. Передать SHA и проверки основному чату.
+Ветка `codex/room-004`, worktree `room-004/Room-project`. Проверка субагентом review_rules без правок. База `02ee569` → `c6b29764de8ebda86323dd1707f130ea6dedb6f9`. [Результаты разработки](../../testing/reports/ROOM-004.md). Проверить дополнение к контракту из `d255934`. Поставка доски и её описание проверяются совместно с ROOM-005.
