@@ -12,6 +12,7 @@ const skill = ".agents/skills/room/SKILL.md";
 const template = ".room/templates/task.md";
 const agents = "AGENTS.md";
 const generator = ".room/board.cjs";
+const release = ".room/release.cjs";
 const board = ".room/board.html";
 const manifest = ".room/installation.json";
 const previous = [
@@ -20,7 +21,7 @@ const previous = [
   ".room/templates/proposal.md", ".room/templates/report.md", skill,
 ];
 const additions = [
-  generator, ".room/.gitignore",
+  generator, release, ".room/.gitignore",
   ".room/templates/contract.md", ".room/templates/module.md",
   ".room/templates/function.md", ".room/workflows/documentation.md",
 ];
@@ -251,6 +252,68 @@ test("Выбор префикса меняет соглашение и пере�
     [agents]: "До\nПосле\n", [old]: before[old], [report]: before[report],
     "management/tasks/TASK-022.md": "# TASK-022 — Продолжение\n- **Состояние** — TODO",
   });
+});
+
+test("Обновление меняет ветку Room только по явному выбору, сохраняя конфигурацию проекта", t => {
+  const { run, git, write, files } = previousInstallation(t);
+  const config = '{"development":"room-main","release":"main"}';
+  write("room-release.json", config);
+  git("symbolic-ref", "HEAD", "refs/heads/room-main");
+  run("update");
+  assert.equal(JSON.parse(files()[manifest]).branch, "main");
+  assert.equal(files()["room-release.json"], config);
+  const options = ["--use-current-branch", "--task-prefix=TASK"];
+  assert.match(run("update", { options, dry: true }), /main → room-main/);
+  run("update", { options });
+  const result = files();
+  assert.ok(result[agents].includes("`room-main`"));
+  assert.equal(JSON.parse(result[manifest]).branch, "room-main");
+  assert.equal(JSON.parse(result[manifest]).taskPrefix, "TASK");
+  assert.equal(git("symbolic-ref", "HEAD").trim(), "refs/heads/room-main");
+  assert.equal(result["room-release.json"], config);
+  git("symbolic-ref", "HEAD", "refs/heads/feature");
+  run("update");
+  assert.deepEqual(files(), result);
+  run("remove");
+  assert.deepEqual(files(), { [agents]: "До\nПосле\n", "room-release.json": config });
+});
+
+test("Установщик сохраняет локальную конфигурацию выпусков и точное имя ветки при одноимённом теге", t => {
+  const { run, target, git, files } = fixture(t);
+  const config = "Конфигурация проекта";
+  fs.writeFileSync(target("room-release.json"), config);
+  git("-c", "user.name=Room test", "-c", "user.email=room@example.invalid", "commit", "-qm", "Start", "--allow-empty");
+  git("tag", "main");
+  run("install", { dry: true });
+  run("install");
+  assert.equal(files()["room-release.json"], config);
+  assert.equal(JSON.parse(files()[manifest]).branch, "main");
+  run("remove");
+  assert.deepEqual(files(), { "room-release.json": config });
+});
+
+test("Команда смены ветки работает только с update и при наличии текущей ветки", t => {
+  const { run, git, files } = fixture(t);
+  const options = ["--use-current-branch"];
+  run("install", { options, fails: true });
+  run("install");
+  run("remove", { options, fails: true });
+  run("update", { options: options.concat(options), fails: true });
+  git("-c", "user.name=Room test", "-c", "user.email=room@example.invalid", "commit", "-qm", "Start", "--allow-empty");
+  git("switch", "--detach", "-q");
+  run("update", { options, fails: true });
+  assert.equal(JSON.parse(files()[manifest]).branch, "main");
+});
+
+test("Конфликт и локальные правки сборщика не затрагивают настройки и файлы проекта", t => {
+  const { run, write, target } = previousInstallation(t);
+  write(release, "Свой сборщик");
+  run("update", { fails: true });
+  fs.unlinkSync(target(release));
+  run("update");
+  fs.appendFileSync(target(release), "\n// Изменено");
+  run("update", { fails: true });
+  run("remove", { fails: true });
 });
 
 test("Неизвестный или повторный префикс и опция вне update отклоняются до записи", t => {

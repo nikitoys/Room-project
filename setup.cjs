@@ -10,7 +10,7 @@ const manifest = ".room/installation.json";
 const generator = ".room/board.cjs";
 const snapshot = ".room/board.html";
 const files = [
-  generator, ".room/.gitignore",
+  generator, ".room/release.cjs", ".room/.gitignore",
   ".room/roles/main.md", ".room/roles/developer.md", ".room/roles/reviewer.md",
   ".room/workflows/task.md", ".room/workflows/documentation.md",
   ".room/templates/task.md", ".room/templates/contract.md", ".room/templates/module.md",
@@ -53,6 +53,7 @@ function instructions(branch, taskPrefix) {
     "- [Проверка](.room/roles/reviewer.md) независимо проверяет конкретный коммит без правок.",
     "",
     "После изменения карточек основной чат обновляет локальную доску из корня основной копии командой `node .room/board.cjs`. Открой `.room/board.html` с диска.",
+    "Если в проекте есть room-release.json, следуй [порядку выпуска](.room/workflows/task.md#чистый-релиз). Выпускай версию только по явному поручению пользователя.",
     "Сохраняй чужие правки. Связь с другими чатами и слияние выполняй по явному поручению пользователя.",
     "",
     "[Как обновить или отключить Room](https://github.com/nikitoys/Room-project#как-установить-room-в-свой-проект)",
@@ -125,12 +126,21 @@ function cleanEmpty(created) {
   }
 }
 
+/**
+ * Устанавливает, обновляет или удаляет Room в текущем проекте. С --dry-run показывает только план.
+ * При update ветка и префикс меняются только по флагам --use-current-branch и --task-prefix.
+ * Ветки Git и room-release.json принадлежат проекту. Конфликт файлов прерывает операцию до записи.
+ * @example main("update", "--use-current-branch", "--dry-run")
+ */
 function main(action, ...options) {
-  const extra = options.filter(arg => arg !== "--dry-run");
+  const useCurrent = options.includes("--use-current-branch");
+  const extra = options.filter(arg => arg !== "--dry-run" && arg !== "--use-current-branch");
   if (!["install", "update", "remove"].includes(action)
-      || (extra.length && (action !== "update" || extra.length !== 1 || !/^--task-prefix=(TASK|ROOM)$/.test(extra[0])))) {
+      || new Set(options).size !== options.length
+      || (action !== "update" && (useCurrent || extra.length))
+      || (extra.length && (extra.length !== 1 || !/^--task-prefix=(TASK|ROOM)$/.test(extra[0])))) {
     throw Error("Из корня своего проекта запусти node ../Room-project/setup.cjs install|update|remove [--dry-run]. "
-      + "Только для update можно добавить --task-prefix=TASK или --task-prefix=ROOM.");
+      + "Опции update: [--task-prefix=TASK|ROOM] [--use-current-branch].");
   }
   if (!stat(".git") || git("rev-parse", "--show-prefix") || fs.realpathSync(".") === fs.realpathSync(__dirname)) {
     throw Error("Перейди в корень Git-проекта, к которому нужно подключить Room.");
@@ -151,7 +161,7 @@ function main(action, ...options) {
   if (!old && action !== "install") throw Error("Нет " + manifest + ". Для ручной установки см. README Room.");
   if (old && action === "install") return console.log("Room уже установлен. Для обновления выбери update.");
 
-  const branch = old?.branch ?? git("symbolic-ref", "--short", "HEAD");
+  const branch = old && !useCurrent ? old.branch : git("symbolic-ref", "HEAD").replace(/^refs\/heads\//, "");
   if (!branch || /[\r\n`]/.test(branch)) throw Error("Проверь имя основной ветки.");
   const missing = remove ? [] : dirs.filter(dir => !stat(dir));
   const createdDirs = dirs.filter(dir => missing.includes(dir) || old?.createdDirs.includes(dir));
@@ -193,7 +203,7 @@ function main(action, ...options) {
   const metadata = JSON.stringify(next, null, 2) + "\n";
   if (remove || !raw || hash(raw) !== hash(metadata)) plan(manifest, raw, remove ? null : metadata);
 
-  console.log("Проект:", process.cwd(), "· основная ветка:", branch);
+  console.log("Проект:", process.cwd(), "· основная ветка:", old && old.branch !== branch ? old.branch + " → " + branch : branch);
   if (!remove) console.log("Префикс новых задач:", previous === taskPrefix ? taskPrefix : previous + " → " + taskPrefix);
   for (const { file, before, after } of changes) console.log(after === null ? "-" : before === null ? "+" : "~", file);
   if (options.includes("--dry-run")) return console.log("Предпросмотр. Файлы не изменены.");

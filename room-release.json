@@ -1,0 +1,12 @@
+{
+  "development": "master",
+  "release": "calculator-master",
+  "tagPrefix": "calculator/",
+  "files": [
+    { "from": "source/calculator", "to": "." },
+    { "from": "documentation/product/README.md", "to": "README.md" }
+  ],
+  "checks": [
+    ["node", "--test", "testing/tests/calculator.test.cjs", "testing/tests/percent.test.cjs"]
+  ]
+}
