@@ -1,6 +1,6 @@
 # ROOM-006 — Собирать чистый релиз проекта из ветки разработки
 
-- **Состояние** — IN_PROGRESS
+- **Состояние** — REVIEW
 - **Исполнитель** — субагент разработки release
 - **Приоритет и зависимости** — первый, параллельно с [ROOM-007](ROOM-007.md) по [контракту v1](../../architecture/contracts/room-release.md)
 - **Резерв** — .room/release.cjs, testing/tests/room-release.test.cjs, architecture/modules/room-release.md
@@ -23,7 +23,7 @@
 
 ## Передача
 
-Ветка `codex/room-006`, копия `C:/Users/and_n/.codex/worktrees/room-006/Room-project`. База `dd4d16a`. Актуальное дополнение v1 в master включает tagPrefix. После независимой проверки пользователь поручил влить в master и провести пробный выпуск калькулятора.
+Ветка `codex/room-006`, копия `C:/Users/and_n/.codex/worktrees/room-006/Room-project`, база `dd4d16a` → `0cbe3e97e7be11cc8dcd6de5d2c7c15975906883`. Правок вне Git нет. Контракт v1 из `c2ce3a8`. Прошли 9 тестов сборщика и проверка синтаксиса. Далее независимая проверка и [отчёт](../../testing/reports/ROOM-006.md).
 
 ## Результат
 
