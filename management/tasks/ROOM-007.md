@@ -1,6 +1,6 @@
 # ROOM-007 — Подключать сборщик к проектам и выпускать калькулятор из master
 
-- **Состояние** — IN_PROGRESS
+- **Состояние** — REVIEW
 - **Исполнитель** — субагент разработки package
 - **Приоритет и зависимости** — второй, параллельно с [ROOM-006](ROOM-006.md) по [контракту v1](../../architecture/contracts/room-release.md)
 - **Резерв** — setup.cjs, room-release.json, testing/tests/room-setup.test.cjs, testing/tests/room-package.test.cjs, README.md, documentation/product/README.md, documentation/user/start.md, architecture/README.md, .room/workflows/task.md
@@ -23,7 +23,7 @@
 
 ## Передача
 
-Ветка `codex/room-007`, копия `C:/Users/and_n/.codex/worktrees/room-007/Room-project`. База `dd4d16a`. Актуальное дополнение v1 в master заменяет первоначальную упаковку Room примером на калькуляторе. После независимой проверки пользователь поручил влить в master и провести пробный выпуск калькулятора.
+Ветка `codex/room-007`, копия `C:/Users/and_n/.codex/worktrees/room-007/Room-project`, база `dd4d16a` → `3f86b1a93f8e4c4477d3373340bf6ab7c114f30c`. Правок вне Git нет. Контракт v1 из `c2ce3a8`. Вместе с `0cbe3e9` прошли 72 теста. Далее независимая проверка и [отчёт](../../testing/reports/ROOM-007.md).
 
 ## Результат
 
