@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w9bIkCiCXgeJKNxjBi5EKDugXMLi4y9JjkmzJ0ftV4M='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGENTS.md · Разметка и доска Room</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--text:#173349;--muted:#506a79;--line:#d5e0e6;--teal:#026c5f;--wash:#e3f4ef;--bg:#f4f7f9;font:15px/1.48 "Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg)}
+body,h1,h2,p{margin:0}
+[hidden]{display:none!important}
+button{color:inherit;cursor:pointer;font:inherit;border:0;background:none;text-align:left;padding:0}
+button:focus-visible,div[tabindex]:focus-visible{outline:3px solid #3475ce;outline-offset:-3px}
+main{width:min(1440px,100%);margin:auto;padding:0 clamp(16px,4vw,60px)}
+header,.brand,.lead,.switch,.bar,.pick,footer{display:flex;align-items:center;gap:12px}
+header,.lead,.bar,footer{justify-content:space-between}
+header{height:68px;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+.brand b{color:var(--text);font-size:20px;letter-spacing:-.7px}
+.brand svg{height:31px;width:31px}
+.lead{margin:25px 0 12px;flex-wrap:wrap}
+h1{font-size:clamp(26px,2.4vw,36px);line-height:1.28;letter-spacing:-.04em;font-weight:650}
+h2{font-size:17px;font-weight:640;letter-spacing:-.015em}
+.switch{border:1px solid var(--line);padding:4px;gap:2px;background:#fff;border-radius:11px;font-size:14px;font-weight:600}
+.switch button{border-radius:8px;padding:8px 13px;color:var(--muted)}
+.switch button:hover{background:#edf4f7}
+.switch button[aria-pressed=true]{background:var(--teal);color:white}
+#info{margin-bottom:20px;color:var(--muted)}
+.compare{display:grid;grid-template-columns:1.08fr 1fr;gap:20px;align-items:start}
+section{min-width:0;background:white;box-shadow:0 2px 6px #13495105;border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.bar{height:56px;padding:0 20px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.bar h2{color:var(--text);margin-right:auto}
+#count{background:var(--wash);padding:4px 10px;font-weight:600;border-radius:7px;color:var(--teal)}
+#restore{color:var(--teal);text-decoration:underline}
+.pane{height:clamp(480px,calc(100vh - 337px),840px);overflow:auto;scrollbar-color:#b9c9d1 transparent;scrollbar-width:thin;overflow-wrap:anywhere;overscroll-behavior:auto}
+#source,pre{font:14px/1.58 Consolas,ui-monospace,monospace;color:#364f63}
+#source{background:#fbfdff}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.top{padding:17px 20px 11px;font-weight:600;color:#254565}
+.frag{padding:12px 20px 14px;border-left:3px solid transparent}
+.frag.on{border-left-color:#14806f;background:#e6f4f1}
+.frag.off{background:#f4f5f7;color:#627480}
+.hd{display:block;color:#12639a;font-weight:700;overflow-wrap:anywhere;margin-bottom:8px}
+.hd:enabled:hover{text-decoration:underline}
+.hd:disabled{color:inherit;cursor:default}
+.on .hd{color:var(--teal)}
+.toggle{display:block;color:var(--teal);padding:2px 6px;margin:0 0 4px -6px;border-radius:4px;background:#daf0eb}
+.toggle:hover{outline:1px solid currentColor}
+.toggle[aria-pressed=false]{background:#e2e8ec;color:#4c6375}
+.code,.body{white-space:pre-wrap}
+.card{border-bottom:1px solid #e6edf2}
+.card.on{box-shadow:inset 4px 0 #087568;background:#f6fbfa}
+.card:last-child{border-bottom:none}
+.pick{width:100%;padding:16px 21px;gap:14px;line-height:1.36}
+.pick:hover{background:#dff2ee66}
+.pick b{font-size:16px;font-weight:600;letter-spacing:-.015em}
+.on .pick,.on .idx{color:var(--teal)}
+.idx{font:13px Consolas,monospace;color:#697f8c}
+.arr{font:22px/1.1 Arial,sans-serif;margin-left:auto;color:var(--muted)}
+.on .arr{transform:rotate(90deg)}
+.excerpt{padding:0 21px 20px 49px}
+.meta{color:var(--muted);font-size:12px;margin-bottom:10px}
+.body{line-height:1.62;font-size:15px}
+.ref{color:#10688a;font-weight:600}
+code{font: .92em Consolas,monospace;background:#e3ecf2;padding:1px 3px;border-radius:4px}
+.empty{padding:18px 22px;color:var(--muted)}
+footer{color:var(--muted);font-size:13px;margin:17px 0 24px;flex-wrap:wrap}
+footer a{color:var(--teal);text-decoration:none;font-weight:600}
+footer a:hover{text-decoration:underline}
+@media(max-width:900px){.lead{gap:14px}.compare{gap:12px}.bar{padding:0 12px;gap:7px}.frag,.top{padding-left:12px;padding-right:12px}.excerpt{padding-left:20px}.pick{padding:15px 14px}.bar h2{font-size:15px}}
+@media(max-width:740px){.compare{grid-template-columns:minmax(0,1fr)}.pane{height:clamp(290px,42vh,430px)}header{height:54px;font-size:12px}.brand{gap:7px}.brand svg{width:25px;height:25px}.brand b{font-size:18px}.lead{margin:18px 0 10px}.switch{width:100%;justify-content:stretch;font-size:13px}.switch button{flex:1;white-space:nowrap;text-align:center;padding:8px 4px}.switch button:last-child{flex:1.35}#info{font-size:14px;margin-bottom:13px}#source{font-size:13px}.bar{height:48px}.pick b,.body{font-size:14px}.excerpt{padding:0 16px 18px}.card{scroll-margin:10px}}
+@media(max-width:370px){header>span{display:none}.switch{font-size:12px}.bar{font-size:11px}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#087568"/><path stroke="white" stroke-width="4" stroke-linecap="round" d="M9 10v12M16 10v5M23 10v9"/></svg><b>Room</b> / PROP-007</div><span>Пример · 28 декабря 2026 г.</span></header>
+<div id="sample" hidden>
+<div class="lead">
+<h1>Из AGENTS.md на доску</h1>
+<div class="switch" role="group" aria-label="Вариант разметки">
+<button data-mode="file">Сейчас</button><button data-mode="headers">Заголовки</button><button data-mode="tags">С метками</button>
+</div></div>
+<p id="info" aria-live="polite"></p>
+<div class="compare">
+<section><div class="bar"><h2>Markdown</h2><button id="restore" hidden>Вернуть все</button><small id="stat"></small></div>
+<div class="pane" tabindex="0" aria-label="Текст Markdown" id="source"></div></section>
+<section><div class="bar"><h2>На доске</h2><span id="count" aria-live="polite"></span></div>
+<div class="pane" tabindex="0" aria-label="Предпросмотр групп" id="board"></div></section>
+</div></div>
+<div id="intro"><h1>Пример разделов AGENTS.md</h1><p>Для сравнения режимов открой HTML в браузере с JavaScript.</p>
+<pre id="data"># Room — работа из основного чата
+
+## Начало работы
+
+Общайся по-русски. Пользователь вручную поручает работу основному чату. У каждого исполнителя одна роль. Фоновые диспетчеры не запускай.
+
+## Когда можно обойтись без карточки
+
+Для беседы и небольшой правки карточка не нужна.
+
+## Субагенты и отдельные чаты
+
+По умолчанию основной чат поручает разработку и независимую проверку разным субагентам. Если они недоступны, подготовь ручную передачу. Отдельные чаты и связь с ними — только по запросу пользователя.
+
+## Роли, ветка и актуальная карточка
+
+Для передачи задачи прочитай [порядок работы](.room/workflows/task.md) и только свою инструкцию.
+
+- [Основной чат](.room/roles/main.md) ведёт карточки и отчёты, назначает работу и принимает изменения. Выполняет обязанности менеджера, архитектора и библиотекаря.
+- [Разработчик](.room/roles/developer.md) отвечает за целый результат в отдельном worktree.
+- [Проверяющий](.room/roles/reviewer.md) сам выбирает проверки по изменениям и проверяет точный коммит без правок.
+
+В этом репозитории основная ветка — `master`, префикс задач — `ROOM`. Актуальная карточка хранится в `management/tasks/ROOM-NNN.md` в `master`. Из другого worktree читай её через `git show master:management/tasks/ROOM-001.md`, подставив нужный номер.
+
+## Поиск источников и сохранность правок
+
+Сначала читай ссылки из карточки, затем ищи по проекту. Выводы Graphify сверяй с исходниками. Сохраняй чужие правки.
+
+## Слияние и выпуск
+
+Слияние выполняет основной чат только по явному поручению пользователя.
+
+Для [пробного выпуска калькулятора](architecture/contracts/room-release.md) собирай `calculator-master` из проверенного коммита `master` по поручению пользователя. Не сливай эти ветки между собой. В подключённых проектах бери названия веток из их правил и конфигурации.
+
+## Документирование
+
+Следуй [правилам документирования](.room/workflows/documentation.md) при постановке, изменении интерфейсов и приёмке.
+
+## Пересборка локальной доски
+
+После изменения карточек основной чат пересобирает локальную доску командой `node .room/board.cjs` из корня основной копии.</pre></div>
+<pre id="orig" hidden># Room — работа из основного чата
+
+Общайся по-русски. Пользователь вручную поручает работу основному чату. У каждого исполнителя одна роль. Для беседы и небольшой правки карточка не нужна. Фоновые диспетчеры не запускай.
+
+Для передачи задачи прочитай [порядок работы](.room/workflows/task.md) и только свою инструкцию. По умолчанию основной чат поручает разработку и независимую проверку разным субагентам. Если они недоступны, подготовь ручную передачу. Отдельные чаты и связь с ними — только по запросу пользователя.
+
+- [Основной чат](.room/roles/main.md) ведёт карточки и отчёты, назначает работу и принимает изменения. Выполняет обязанности менеджера, архитектора и библиотекаря.
+- [Разработчик](.room/roles/developer.md) отвечает за целый результат в отдельном worktree.
+- [Проверяющий](.room/roles/reviewer.md) сам выбирает проверки по изменениям и проверяет точный коммит без правок.
+
+В этом репозитории основная ветка — `master`, префикс задач — `ROOM`. Актуальная карточка хранится в `management/tasks/ROOM-NNN.md` в `master`. Из другого worktree читай её через `git show master:management/tasks/ROOM-001.md`, подставив нужный номер. Сначала читай ссылки из карточки, затем ищи по проекту. Выводы Graphify сверяй с исходниками.
+
+Для [пробного выпуска калькулятора](architecture/contracts/room-release.md) собирай `calculator-master` из проверенного коммита `master` по поручению пользователя. Не сливай эти ветки между собой. В подключённых проектах бери названия веток из их правил и конфигурации.
+
+Следуй [правилам документирования](.room/workflows/documentation.md) при постановке, изменении интерфейсов и приёмке. После изменения карточек основной чат пересобирает локальную доску командой `node .room/board.cjs` из корня основной копии. Сохраняй чужие правки. Слияние выполняет основной чат только по явному поручению пользователя.</pre>
+<footer><span>Только для обсуждения. Порядок предложений в примере изменён. Файлы проекта остаются прежними.</span><a href="../../../../AGENTS.md" target="_blank" rel="noopener">Открыть исходный AGENTS.md ↗</a></footer>
+</main><script>(function agentsDemo() {
+ const $=s=>document.getElementById(s), src=$('source'), list=$('board'), text=$('data').textContent.trim(), original=$('orig').textContent.trim();
+ const tag='<'+'!-- rule --'+'>';
+ const groups=text.split('\n\n## '), topLine=groups.shift();
+ const skipped=new Set();
+ const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const renderText=s=>esc(s).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\[([^\]\n]+)\]\(([^)]+)\)/g,'<span class="ref" title="$2">$1</span>').replace(/^- /gm,'• ');
+ let mode='headers', active=0, shown=[];
+ const nums=n=>String(n).padStart(2,'0');
+ function raw(){
+   if(mode==='file')return original;
+   return topLine+'\n\n'+groups.map((s,i)=>(mode==='tags'&&!skipped.has(i)?tag+'\n':'')+'## '+s).join('\n\n')
+ }
+ function split(md) {
+   const lines=md.split('\n');
+   const points=lines.flatMap((s,k)=>s.startsWith('## ')?[k]:[]);
+   if(!points.length)return [{title:'AGENTS.md целиком',body:lines.slice(1).join('\n').trim(),i:0,line:1,yes:true}];
+   return points.map((n,i)=>{
+     let end=points[i+1]??lines.length;
+     if(lines[end-1]===tag)end--;
+     return {title:lines[n].slice(3),body:lines.slice(n+1,end).join('\n').trim(),i,line:n+1,yes:mode!=='tags'||lines[n-1]===tag}
+   })
+ }
+ function select(i,side,move=true){
+   const row=shown.find(r=>r.yes&&r.i===i);
+   if(!row)return;
+   active=i;
+   document.querySelectorAll('.frag,.card').forEach(el=>{
+     const chosen=Number(el.dataset.n)===i;
+     el.classList.toggle('on',chosen);
+     const btn=el.querySelector('.pick');if(btn)btn.setAttribute('aria-expanded',String(chosen));
+     const body=el.querySelector('.excerpt');if(body)body.hidden=!chosen;
+   });
+   if(!move)return;
+   const dest=side==='left'?list:src;
+   const target=dest.querySelector('[data-n="'+i+'"]');
+   if(target){
+     const y=target.getBoundingClientRect().top-dest.getBoundingClientRect().top;
+     if(y<8||y+Math.min(target.offsetHeight,dest.clientHeight-20)>dest.clientHeight)dest.scrollTop+=y-10;
+   }
+ }
+ function update(keep=false){
+   const md=raw(), at=keep?src.scrollTop:0;
+   shown=split(md);
+   const usable=shown.filter(r=>r.yes);
+   if(!usable.find(r=>r.i===active))active=usable.length?usable[0].i:-1;
+   $('info').textContent=({
+     file:'Сейчас у файла один заголовок первого уровня. Все шесть ссылок прежнего макета открывали один и тот же документ. Здесь он показан один раз.',
+     headers:'Каждый заголовок ## в файле инструкций начинает отдельную запись. Выбери заголовок слева или группу на доске.',
+     tags:'При отборе по меткам видны только отмеченные разделы. Нажми на метку слева, чтобы убрать или вернуть её в этом примере.'
+   })[mode];
+   $('stat').textContent=md.length.toLocaleString('ru-RU')+' знаков';
+   $('count').textContent=mode==='file'?'1 файл':mode==='tags'?usable.length+' из '+shown.length+' разделов':usable.length+' разделов';
+   $('restore').hidden=mode!=='tags'||skipped.size===0;
+   document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===mode)));
+   src.innerHTML='<div class="top">'+esc(topLine)+'</div>'+shown.map(r=>{
+     const i=r.i;
+     const toggler=mode==='tags'?`<button class="toggle" data-toggle="${i}" aria-pressed="${r.yes}" aria-label="${r.yes?'Убрать':'Вернуть'} метку · ${esc(r.title)}">${r.yes?esc(tag):'+ Вернуть метку'}</button>`:'';
+     const title=mode==='file'?'':`<button type="button" class="hd" ${r.yes?'':'disabled'} data-source="${i}">## ${esc(r.title)}</button>`;
+     return `<div class="frag ${r.yes?'':'off'}" data-n="${i}">${toggler}${title}<div class="code">${esc(r.body)}</div></div>`;
+   }).join('');
+   src.scrollTop=at;
+   list.innerHTML=usable.map((r,j)=>`<article class="card" data-n="${r.i}"><button type="button" class="pick" data-card="${r.i}" aria-expanded="false" aria-controls="panel${r.i}"><span class="idx">${nums(j+1)}</span><b>${esc(r.title)}</b><span class="arr" aria-hidden="true">›</span></button><div id="panel${r.i}" hidden class="excerpt"><div class="meta">AGENTS.md${mode==='file'?'':' · заголовок в строке '+r.line}</div><div class="body">${renderText(r.body)}</div></div></article>`).join('')||'<p class="empty">Все метки сняты. Верни одну из них, чтобы увидеть запись на доске.</p>';
+   if(active!==-1)select(active,'left',false);
+   if(!keep)list.scrollTop=0;
+ }
+ document.addEventListener('click',ev=>{
+   const b=ev.target.closest('button');if(!b)return;
+   if(b.dataset.mode){
+     mode=b.dataset.mode;active=0;update()
+   }else if(b.hasAttribute('data-card'))select(+b.dataset.card,'right');
+   else if(b.hasAttribute('data-source'))select(+b.dataset.source,'left');
+   else if(b.hasAttribute('data-toggle')){
+     const i=+b.dataset.toggle;
+     if(skipped.has(i)){skipped.delete(i);active=i}else skipped.add(i);
+     update(true);src.querySelector('[data-toggle="'+i+'"]').focus({preventScroll:true})
+   }else if(b.id==='restore'){skipped.clear();update()}
+ });
+ $('intro').hidden=true;$('sample').hidden=false;update()
+})();</script>
+</body></html>

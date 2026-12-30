@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ub6imZiYk8pOAsZKbpMuEBvaN4uqVWv7+omo/qgyIaY='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room · От мест поиска к индексу · PROP-007</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--text:#173447;--sub:#506878;--line:#d6e1e7;--green:#00695c;--wash:#ddf2eb;--bg:#f4f7f9;font:15px/1.48 "Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:var(--bg)}
+body,pre,p,h1,h2,h3{margin:0}
+[hidden]{display:none!important}
+a,button{color:var(--green);font:inherit;text-decoration:none}
+button{border:none;background:none;cursor:pointer;padding:0}
+a,button{font-weight:600}
+a:hover,button:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #4889cc;outline-offset:3px}
+main{width:min(1360px,100%);margin:auto;padding:0 clamp(16px,4vw,60px)}
+header,.brand,.lead,.switch,.bar,footer,label,.bottom,.jump,.title{display:flex;align-items:center;gap:12px}
+header,.lead,.bar,footer,.bottom{justify-content:space-between}
+header{height:68px;border-bottom:1px solid var(--line);font-size:14px;color:var(--sub)}
+.brand strong{color:var(--text);font-size:20px;letter-spacing:-.7px}
+.brand span{color:#92a7b3;font-size:19px}
+.badge,.count{font-size:13px;font-weight:600;padding:4px 10px;border-radius:7px;white-space:nowrap}
+.badge{border:1px solid #d5dfe6}
+.count{color:var(--green);background:var(--wash)}
+.lead{margin:24px 0 8px;flex-wrap:wrap}
+h1{font-size:clamp(26px,2.4vw,36px);line-height:1.26;letter-spacing:-.04em;font-weight:650}
+h2{font-size:18px;font-weight:640;letter-spacing:-.02em}
+h3{font-size:16px;font-weight:630;letter-spacing:-.015em}
+.switch{border:1px solid var(--line);padding:4px;gap:2px;background:#fff;border-radius:11px;font-size:14px;font-weight:600}
+.switch button{border-radius:8px;padding:8px 13px;color:var(--sub)}
+.switch button:hover{background:#edf4f7;text-decoration:none}
+.switch button[aria-pressed=true]{background:var(--green);color:white}
+.intro{color:var(--sub);margin:0 0 21px}
+.layout{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.08fr);gap:20px;align-items:start}
+section{min-width:0;background:#fff;border-radius:14px;border:1px solid var(--line);box-shadow:0 2px 6px #12334a06;overflow:hidden;padding:0 20px}
+section+section{margin-top:16px}
+.bar{margin:0;min-height:53px;border-bottom:1px solid var(--line);flex-wrap:wrap;padding:10px 0}
+.title{gap:9px}
+.step{font:600 13px/25px "Segoe UI",sans-serif;text-align:center;width:25px;height:25px;border-radius:7px;background:#e4eef7;color:#235986;flex:none}
+pre,code{font:14px/1.38 Consolas,ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+pre{color:#25445a}
+.file{font:13px/1.5 Consolas,monospace;color:#4e7183;overflow-wrap:anywhere;margin:11px 0}
+#registry{padding:10px 14px;border-radius:9px;background:#f4f8fa;font-size:13.5px}
+label{cursor:pointer;min-height:24px;align-items:flex-start;gap:10px;font-weight:580;font-size:14px}
+input[type="checkbox"]{accent-color:var(--green);flex:none;margin:3px 0 0;width:16px;height:16px;cursor:pointer}
+.field{padding:12px 0}
+.field+.field{border-top:1px solid var(--line)}
+.note{font-size:13px;color:var(--sub);margin-left:26px;margin-top:3px}
+.note a{display:inline-block}
+#adrsample{font-size:13.5px;color:#0a5b54;background:#edf7f4;padding:10px 12px;border-radius:7px;margin:6px 0 6px 26px}
+.result{position:sticky;top:10px}
+.bottom{gap:9px;flex-wrap:wrap;color:var(--sub);font-size:13px;margin:10px 0}
+.jump{gap:12px}
+#markdown{border:1px solid #e1eaef;border-radius:10px;padding:14px 16px;max-height:clamp(390px,calc(100vh - 425px),690px);overflow:auto;scrollbar-color:#b7c8d4 transparent;font-size:14px;line-height:1.5}
+#markdown b{color:#126657}
+#markdown strong{color:#193d5e}
+#markdown .emph{background:#fff1c8}
+#size{font-size:12px;color:var(--sub);margin:10px 0}
+.example{padding:12px 0 17px;border-top:1px solid var(--line)}
+.example h3{margin-bottom:7px}
+#card{padding:10px 14px;border:1px solid #beddd4;background:#f6fcfa;border-radius:9px}
+#card small{display:block;color:var(--sub);margin-top:2px}
+#card p{margin-top:6px;font-size:14px}
+#absent{font-size:14px;color:var(--sub)}
+footer{color:var(--sub);margin:20px 0 24px;flex-wrap:wrap;font-size:13px}
+footer span{display:flex;flex-wrap:wrap;gap:15px}
+@media(max-width:980px){main{padding:0 20px}.layout{gap:14px}section{padding:0 14px}.count{padding:3px 6px;font-size:12px}.bar{gap:5px}h2{font-size:16px}#markdown,#registry{font-size:13px;padding:11px 10px}.result{position:static}}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.bar{min-height:46px}.lead{margin:17px 0 10px}.intro{font-size:14px;margin-bottom:12px}#markdown{max-height:55vh}.brand{gap:6px}header{font-size:12px;height:54px}.brand strong{font-size:17px}.brand svg{width:26px;height:26px}.switch{width:100%;font-size:13px}.switch button{flex:1;padding:8px 2px}.badge{font-size:12px}main{padding:0 12px}.note{font-size:13px}#adrsample{font-size:13px;margin-left:0}}
+@media(max-width:385px){.badge{display:none}.switch{font-size:12px}.note{margin-left:0}}</style></head>
+<body><main>
+<header><div class="brand"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#087568"/><path stroke="white" stroke-width="4" stroke-linecap="round" d="M9 10v12M16 10v5M23 10v9"/></svg><strong>Room</strong><span>/</span> PROP-007</div><span class="badge">Макет · 29 декабря 2026 г.</span></header>
+<div class="lead">
+<h1>Как собирается индекс правил</h1>
+<div role="group" aria-label="Выбрать вариант" class="switch"><button data-variant="original" aria-pressed="false">Исходные файлы</button><button data-variant="marked" aria-pressed="true">Пример разметки</button></div>
+</div>
+<p class="intro">Реестр задаёт места поиска. Заголовки и метки определяют, что появится в индексе. Все переключатели действуют только в этом макете.</p>
+<noscript>Для сравнения двух вариантов откройте страницу в браузере с JavaScript.</noscript>
+<div class="layout">
+<div class="controls">
+<section>
+<div class="bar"><div class="title"><span class="step">1</span><h2>Где искать</h2></div><span id="paths" class="count">6 путей</span></div>
+<p class="file">.room/rules-sources.md · пример</p>
+<pre id="registry"># Где искать правила
+
+## По разделам
+
+- AGENTS.md
+- .room/roles/
+- .room/workflows/
+
+## По меткам
+
+- architecture/decisions/ADR-001.md
+- management/tasks/
+- management/sprints/</pre>
+<div class="field"><label><input id="scan" type="checkbox" checked>Включить ADR-001.md в места поиска</label>
+<p class="note">В первом списке учитываются все разделы. Во втором — только отмеченные фрагменты. Каталог охватывает файлы Markdown на одном уровне.</p></div>
+</section>
+<section>
+<div class="bar"><div class="title"><span class="step">2</span><h2>Как выделить правила</h2></div></div>
+<div class="field"><label><input id="ag" type="checkbox" checked>Разделить AGENTS.md заголовками ##</label>
+<p class="note"><span id="agcount"></span> · <a href="agents-markup.html" target="_blank" rel="noopener">Сравнить формулировки ↗</a></p></div>
+<div class="field"><label><input id="adr" type="checkbox" checked>Отметить принцип простоты в ADR-001.md</label>
+<pre id="adrsample">&lt;!-- rule: scope=main --&gt;
+### Принцип простоты
+
+Любое усложнение Room должно окупаться на реальной задаче.</pre>
+<p class="note" id="adrcount"></p></div>
+</section>
+</div>
+<section class="result">
+<div class="bar"><div class="title"><span class="step">3</span><h2>Что видит основной чат</h2></div><span id="summary" class="count" aria-live="polite">29 записей · 7 файлов</span></div>
+<div class="bottom"><code>.room/rules-index.md</code><div class="jump"><button id="show-top">К началу ↑</button><button id="show-end">В конец ↓</button></div></div>
+<pre id="markdown" aria-label="Пример индекса" tabindex="0"># Индекс правил Room
+
+## AGENTS.md
+
+- Начало работы
+- Когда можно обойтись без карточки
+- Субагенты и отдельные чаты
+- Роли, ветка и актуальная карточка
+- Поиск источников и сохранность правок
+- Слияние и выпуск
+- Документирование
+- Пересборка локальной доски
+
+## .room/roles/developer.md
+
+- Разработка
+
+## .room/roles/main.md
+
+- Основной чат
+- Назначение и проверка
+- Приёмка
+
+## .room/roles/reviewer.md
+
+- Независимая проверка
+
+## .room/workflows/documentation.md
+
+- Документация задачи
+- Где хранить сведения
+- Перед разработкой
+- Если контракт меняется
+- При разработке и приёмке
+- Передача и история
+
+## .room/workflows/task.md
+
+- Передача задачи
+- Карточка и номер
+- Состояния и передача
+- Очистка после закрытия
+- Параллельная работа
+- Пауза или смена исполнителя
+- Локальная доска
+- Чистый релиз
+- Спринт или предложение
+
+## architecture/decisions/ADR-001.md
+
+- Принцип простоты (scope=main)</pre>
+<p id="size"></p>
+<div class="example">
+<h3>Тот же фрагмент на доске</h3>
+<div id="card"><strong>Принцип простоты</strong>
+<small>ADR-001.md · Основной чат</small><p>Любое усложнение Room должно окупаться на реальной задаче.</p></div>
+<p id="absent" hidden></p>
+</div>
+</section>
+</div>
+<footer>Снимок источников Room · 2c20121 · Генератор проекта не запускался.
+<span><a href="rules-index.example.md" rel="noopener" target="_blank">Индекс с разметкой ↗</a>
+<a href="../PROP-007.md#итоги-обсуждения-в-room" rel="noopener" target="_blank">Обсуждение PROP-007 ↗</a></span></footer>
+</main><script type="application/json" id="data">{"places":"# Где искать правила\n\n## По разделам\n\n- AGENTS.md\n- .room/roles/\n- .room/workflows/\n\n## По меткам\n\n- architecture/decisions/ADR-001.md\n- management/tasks/\n- management/sprints/","base":{"AGENTS.md":["Room — работа из основного чата"],".room/roles/developer.md":["Разработка"],".room/roles/main.md":["Основной чат","Назначение и проверка","Приёмка"],".room/roles/reviewer.md":["Независимая проверка"],".room/workflows/documentation.md":["Документация задачи","Где хранить сведения","Перед разработкой","Если контракт меняется","При разработке и приёмке","Передача и история"],".room/workflows/task.md":["Передача задачи","Карточка и номер","Состояния и передача","Очистка после закрытия","Параллельная работа","Пауза или смена исполнителя","Локальная доска","Чистый релиз","Спринт или предложение"]},"ag":["Начало работы","Когда можно обойтись без карточки","Субагенты и отдельные чаты","Роли, ветка и актуальная карточка","Поиск источников и сохранность правок","Слияние и выпуск","Документирование","Пересборка локальной доски"],"adr":["Принцип простоты (scope=main)"],"marker":"\u003c!-- rule: scope=main -->\n### Принцип простоты\n\nЛюбое усложнение Room должно окупаться на реальной задаче."}</script>
+<script>(function sampleApp(){
+ const $=id=>document.getElementById(id);
+ const data=JSON.parse($('data').textContent);
+ const ag='AGENTS.md', adr='architecture/decisions/ADR-001.md';
+ const modes=Array.from(document.querySelectorAll('[data-variant]'));
+ function entry(p,lines) {
+   const node=document.createElement('span');
+   const title=document.createElement('b');
+   title.textContent='## '+p;
+   node.append(title,document.createTextNode('\n\n'+lines.map(l=>'- '+l).join('\n')));
+   return node;
+ }
+ function count(n,a,b,c) { const j=n%10; return n+' '+(n%100>=11&&n%100<=14?c:j===1?a:j>=2&&j<=4?b:c)}
+ function show(key){
+   const search=$('scan').checked, split=$('ag').checked, decorated=$('adr').checked;
+   const md=$('markdown');const files={...data.base};
+   if(split)files[ag]=data.ag;
+   if(decorated&&search)files[adr]=data.adr;
+   const groups=Object.entries(files);
+   const length=Object.values(files).flat().length;
+   $('registry').textContent=data.places.split('\n').filter(l=>search||l!=='- '+adr).join('\n');
+   $('paths').textContent=(search?6:5)+' путей';
+   $('agcount').textContent=split?'8 разделов из макета':'1 запись по заголовку файла';
+   $('adrsample').textContent=decorated?data.marker:data.marker.split('\n').at(-1);
+   $('adrcount').textContent=!search?'Решение за пределами поиска. Даже с меткой оно не попадает в индекс.':decorated?'Один отмеченный раздел попадёт в индекс.':'Файл проверяется, но в нём нет явно отмеченных правил.';
+   $('summary').textContent=count(length,'запись','записи','записей')+' · '+count(groups.length,'файл','файла','файлов');
+   $('card').hidden=!decorated||!search;
+   $('absent').hidden=decorated&&search;
+   $('absent').textContent=search?'У фрагмента нет метки. Запись на доске отсутствует.':'Путь к ADR-001.md отсутствует в реестре. Запись на доске отсутствует.';
+   md.replaceChildren();
+   const h=document.createElement('strong');h.textContent='# Индекс правил Room';md.append(h);
+   for(const [p,lines] of groups){
+     const n=entry(p,lines);
+     if((key==='ag'&&p===ag)||((key==='adr'||key==='scan')&&p===adr))n.className='emph';
+     md.append(document.createTextNode('\n\n'),n)
+   }
+   md.scrollTop=key==='adr'||key==='scan'?md.scrollHeight:0;
+   for(const b of modes)b.setAttribute('aria-pressed',String(search&&(b.dataset.variant==='original'?!split&&!decorated:split&&decorated)));
+   $('size').textContent=count(md.textContent.length,'знак','знака','знаков')+' · только заголовки и явные ограничения';
+ }
+ for(const id of ['ag','adr','scan'])$(id).addEventListener('change',()=>show(id));
+ for(const b of modes)b.addEventListener('click',()=>{
+   $('scan').checked=true;$('ag').checked=$('adr').checked=b.dataset.variant==='marked';show('');
+ });
+ $('show-end').addEventListener('click',()=>{$('markdown').scrollTop=$('markdown').scrollHeight});
+ $('show-top').addEventListener('click',()=>{$('markdown').scrollTop=0});
+ show('');
+})();</script></body></html>

@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-81as+JjaqLm61Ua0yZ9bydN7TCD2lNeW/T4r3p45N+I='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room · Документация задачи · Разбор инструкции</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#153347;--dim:#516b7a;--line:#d8e3e8;--green:#00695c;--wash:#e0f3ed;--blue:#245b91;--amber:#884f12;background:#f4f7f9;color:var(--ink);font:15px/1.53 "Segoe UI",Roboto,Arial,sans-serif}
+body,pre,p,h1,h2,h3{margin:0}
+[hidden]{display:none!important}
+a,button{color:var(--green);font:inherit;text-decoration:none}
+button{border:none;background:none;cursor:pointer;padding:0}
+button:disabled{opacity:.42;cursor:default}
+a,button{font-weight:600}
+a:hover,button:enabled:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #498cd5;outline-offset:3px}
+main{width:min(1360px,100%);margin:auto;padding:0 clamp(16px,4vw,62px)}
+header,.brand,.lead,.switch,.bar,footer,.section-title,.analysis-title,.example summary,.pagination,.navfoot,.popbar{display:flex;align-items:center;gap:12px}
+header,.lead,.bar,footer,.section-title,.pagination,.popbar{justify-content:space-between}
+header{height:68px;border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}
+.brand strong{color:var(--ink);font-size:20px;letter-spacing:-.7px}
+.brand span{color:#92a7b3;font-size:19px}
+.badge,.count,.type{font-size:13px;font-weight:600;padding:4px 10px;border-radius:7px;white-space:nowrap}
+.badge{border:1px solid #d5dfe6}
+.count{color:var(--green);background:var(--wash);letter-spacing:.03em}
+.lead{margin:24px 0 12px;flex-wrap:wrap}
+h1{font-size:clamp(28px,2.4vw,36px);line-height:1.26;letter-spacing:-.04em;font-weight:650}
+h2{font-size:clamp(20px,1.8vw,25px);font-weight:650;letter-spacing:-.025em;line-height:1.28}
+h3{font-size:16px;font-weight:620;letter-spacing:-.015em}
+.switch{border:1px solid var(--line);padding:4px;gap:2px;background:#fff;border-radius:11px;font-size:14px;font-weight:600}
+.switch button{border-radius:8px;padding:8px 13px;color:var(--dim)}
+.switch button:enabled:hover{background:#edf4f7;text-decoration:none}
+.switch button[aria-pressed=true]{background:var(--green);color:white}
+#intro{color:var(--dim);margin-bottom:24px}
+.layout{display:grid;grid-template-columns:258px minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+aside{position:sticky;top:15px}
+.cap{text-transform:uppercase;letter-spacing:.095em;color:var(--dim);font-size:12px;font-weight:680;margin:8px 12px 12px}
+nav{display:grid;gap:3px}
+nav button{display:flex;align-items:center;gap:11px;padding:12px;text-align:left;width:100%;border-radius:8px;color:#294a61;font-size:14px;font-weight:500;line-height:1.38}
+nav button span,.count{font-variant-numeric:tabular-nums}
+nav button span{font-size:12px;color:#537085}
+nav button:enabled:hover{background:#edf2f5;text-decoration:none}
+nav button[aria-pressed=true]{background:var(--wash);font-weight:630;color:var(--green)}
+nav button[aria-pressed=true] span{color:var(--green)}
+.indexhint{border-top:1px solid var(--line);padding:17px 10px 0;margin-top:16px;color:var(--dim);font-size:13px}
+.indexhint p{margin-bottom:12px}
+.indexhint b{color:var(--ink)}
+.panel,dialog{min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 6px #12334a06;scroll-margin-top:12px;color:var(--ink)}
+.panel{padding:0 clamp(18px,2.3vw,32px)}
+.bar{color:var(--dim);min-height:54px;font-size:13px;border-bottom:1px solid #e3eaee;flex-wrap:wrap;padding:9px 0;gap:5px}
+.bar code{background:none;color:var(--dim);padding:0;font-size:13px}
+.section-title{padding:22px 0 3px}
+.block-content{line-height:1.65;overflow-wrap:anywhere;font-size:16px}
+.part{margin-top:16px}
+.part.rule-piece+.rule-piece{margin-top:11px}
+.step{display:flex;gap:10px;align-items:flex-start}
+.dot{flex:none;white-space:nowrap;font-weight:650;color:var(--green)}
+.step p{min-width:0}
+.note,.example{font-size:15px;border-radius:9px;padding:12px 16px}
+.note{background:#eef5fc;border-left:3px solid #4282be;color:#224668}
+.note-heading{color:var(--blue);font-size:13px;letter-spacing:.01em}
+.note p{margin-top:2px}
+.example{background:#fdf7ec;color:var(--amber);border:1px solid #f1dfbd}
+.example summary{gap:7px;list-style:none;cursor:pointer}
+.example summary::-webkit-details-marker{display:none}
+.example summary span{margin-left:auto;font-size:13px;font-weight:600}
+.example p{margin-top:8px;color:#634215}
+.example:not([open]) .close,.example[open] .read{display:none}
+.example[open] svg{transform:rotate(90deg)}
+.analysis-title,.why,.mdview{display:none}
+[data-view=analysis] .part{padding:14px 0;border-top:1px solid #e3eaee;margin:0}
+[data-view=analysis] .part:first-child{border-top:0}
+[data-view=analysis] .analysis-title{display:flex;color:var(--dim);font-size:13px;margin:0 0 9px}
+[data-view=analysis] .why{display:block;color:var(--dim);font-size:14px;line-height:1.5;margin:9px 0 0 0;padding-left:13px;border-left:2px solid #cad9e1}
+[data-view=analysis] .note,[data-view=analysis] .example{background:none;border:none;color:inherit;padding:0;font-size:inherit}
+[data-view=analysis] .note-heading,[data-view=analysis] .example summary{display:none}
+[data-view=analysis] .example p{color:inherit;margin-top:0}
+.type{padding:2px 8px;color:var(--green);background:var(--wash)}
+.note-piece .type{color:var(--blue);background:#e5f1fb}
+.example-piece .type{color:var(--amber);background:#fbefd8}
+[data-view=original] .mdview,[data-view=sample] .mdview{display:block}
+[data-view=original] .block-content,[data-view=sample] .block-content,[data-view=original] [data-sample],[data-view=sample] [data-original]{display:none}
+.tip{margin:12px 0 16px;font-size:14px;color:var(--dim)}
+pre,code{font: .94em/1.55 Consolas,ui-monospace,monospace;overflow-wrap:anywhere;background:#edf3f7;border-radius:5px;padding:1px 4px;color:#1c445e}
+pre{white-space:pre-wrap;padding:16px;border-radius:9px;background:#f3f7fa;font-size:14px}
+pre b{color:var(--green)}
+.mark-example{color:#764309;background:#fcecc9}
+.mark-note{color:#174a78;background:#dcecff}
+.table{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45}
+th,td{text-align:left;padding:9px;border:1px solid var(--line);vertical-align:top}
+th{background:#ecf3f7}
+.pagination{border-top:1px solid var(--line);padding:15px 0;margin-top:22px;font-size:14px}
+.pagination span{font-size:13px;color:var(--dim)}
+footer{color:var(--dim);font-size:13px;margin:21px 0 28px;flex-wrap:wrap}
+dialog{max-width:none;width:min(620px,96vw);padding:20px;max-height:90vh}
+dialog::backdrop{background:#0e2d4475}
+.popbar{margin-bottom:12px}
+.popbar h2{font-size:20px}
+dialog p{margin:0 0 15px;color:var(--dim)}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:970px){main{padding:0 20px}.layout{grid-template-columns:215px minmax(0,1fr);gap:18px}.switch button{padding:8px 10px}.block-content{font-size:15px}nav button{padding:11px 8px}}
+@media(max-width:810px){.layout{display:block}aside{position:static}.cap{display:none}nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}nav button{width:auto;padding:8px 10px;font-size:13px;background:#e8eef2;gap:6px}.indexhint{margin:0;padding:0 0 12px;border:0}.indexhint p{display:none}.lead{margin:18px 0 12px}.switch{width:100%}.switch button{flex:auto;white-space:nowrap}#intro{font-size:14px;margin-bottom:14px}}
+@media(max-width:550px){main{padding:0 12px}header{height:56px}.brand{gap:7px;font-size:12px}.badge{font-size:11px;padding:4px 7px}.brand strong{font-size:18px}.brand svg{width:25px;height:25px}.switch{font-size:12px;display:grid;grid-template-columns:1fr 1fr}.switch button{font-size:13px}nav button{font-size:12px;padding:6px 8px}nav button span{display:none}.panel{padding:0 12px}.section-title{padding-top:16px}.bar{font-size:12px}.bar code{font-size:12px}.part{margin-top:12px}.note,.example{padding:10px 12px}.step{gap:6px}.count{font-size:11px}.table{font-size:13px}td,th{padding:6px;font-size:13px}pre{font-size:13px;padding:12px}footer{margin-top:15px}.popbar h2{font-size:17px}.popbar button{flex:none}}</style></head>
+<body data-view="board"><main>
+<header><div class="brand"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#087568"/><path stroke="white" stroke-width="4" stroke-linecap="round" d="M9 10v12M16 10v5M23 10v9"/></svg><strong>Room</strong><span>/</span> PROP-007</div><span class="badge">Макет · 29 декабря 2026 г.</span></header>
+<div class="lead">
+<h1>Документация задачи</h1>
+<div role="group" aria-label="Как показать выбранный раздел" class="switch"><button data-tab="board" aria-pressed="true">На доске</button><button data-tab="analysis" aria-pressed="false">Разбор</button><button data-tab="original" aria-pressed="false">Исходник</button><button data-tab="sample" aria-pressed="false">Вариант разметки</button></div>
+</div>
+<p id="intro" aria-live="polite">Требования и исключения видны сразу. Пояснения стоят рядом, примеры можно раскрыть.</p>
+<noscript>Для переключения разделов откройте файл в браузере с JavaScript.</noscript>
+<div class="layout">
+<aside><h3 class="cap">Разделы инструкции</h3>
+<nav aria-label="Разделы документа"><button data-index="0" aria-pressed="false"><span>01</span>Документация задачи</button>
+<button data-index="1" aria-pressed="false"><span>02</span>Где хранить сведения</button>
+<button data-index="2" aria-pressed="true"><span>03</span>Перед разработкой</button>
+<button data-index="3" aria-pressed="false"><span>04</span>Если контракт меняется</button>
+<button data-index="4" aria-pressed="false"><span>05</span>При разработке и приёмке</button>
+<button data-index="5" aria-pressed="false"><span>06</span>Передача и история</button></nav>
+<div class="indexhint"><p><b>6 записей в индексе</b></p><p>Пояснения и примеры остаются внутри своих разделов. У каждого правила сохраняются условия и исключения.</p><button id="show-index">Посмотреть индекс чата ↗</button></div>
+</aside>
+<div class="panel">
+<div class="bar"><code>.room/workflows/documentation.md</code><a href="../../../../.room/workflows/documentation.md" target="_blank" rel="noopener noreferrer">Открыть файл ↗</a></div>
+<section id="section-1" class="section" hidden>
+<div class="section-title"><h2>Документация задачи</h2><span class="count">01 / 06</span></div>
+<div class="block-content"><div class="part rule-piece" data-line="3"><div class="analysis-title"><span class="type">Правило</span><span>Строка 3</span></div><div class="passage"><p>Пиши ровно столько, сколько нужно следующему исполнителю, чтобы продолжить работу и проверить результат. В существующем проекте используй его пути и форматы. Если нужное описание уже есть, обнови его и поставь ссылку.</p></div><div class="why">Здесь три требования к работе с документами. Достаточность определяет следующий исполнитель. Ещё заданы формат проекта и способ обновлять уже существующее описание.</div></div></div>
+<div class="mdview">
+<p class="tip" data-original>Текст из рабочей копии. Сохранены порядок предложений, ссылки и Markdown.</p>
+<p class="tip" data-sample>В этом разделе всё содержимое относится к требованиям. Достаточно существующего заголовка.</p>
+<pre data-original># Документация задачи
+
+Пиши ровно столько, сколько нужно следующему исполнителю, чтобы продолжить работу и проверить результат. В существующем проекте используй его пути и форматы. Если нужное описание уже есть, обнови его и поставь ссылку.</pre><pre data-sample><b># Документация задачи</b>
+
+Пиши ровно столько, сколько нужно следующему исполнителю, чтобы продолжить работу и проверить результат. В существующем проекте используй его пути и форматы. Если нужное описание уже есть, обнови его и поставь ссылку.</pre></div>
+</section>
+<section id="section-2" class="section" hidden>
+<div class="section-title"><h2>Где хранить сведения</h2><span class="count">02 / 06</span></div>
+<div class="block-content"><div class="part rule-piece" data-line="7"><div class="analysis-title"><span class="type">Правило</span><span>Строки 7–13</span></div><div class="passage"><div class="table"><table><thead><tr><th>Когда</th><th>Шаблон</th><th>Где остаётся заполненное описание</th></tr></thead><tbody><tr><td>Передаём задачу другому исполнителю</td><td><a target="_blank" rel="noopener noreferrer" href="../../../../.room/templates/task.md">Задача ↗</a></td><td><code>management/tasks/&lt;ID&gt;.md</code> в основной ветке</td></tr><tr><td>Нужны подробные проверки или был возврат</td><td><a target="_blank" rel="noopener noreferrer" href="../../../../.room/templates/report.md">Отчёт ↗</a></td><td><code>testing/reports/&lt;ID&gt;.md</code> в основной ветке</td></tr><tr><td>Несколько модулей или исполнителей зависят от одного интерфейса</td><td><a target="_blank" rel="noopener noreferrer" href="../../../../.room/templates/contract.md">Контракт ↗</a></td><td><code>architecture/contracts/&lt;имя&gt;.md</code> или существующая спецификация проекта</td></tr><tr><td>Появляется модуль, меняются его границы, связи или поток данных</td><td><a target="_blank" rel="noopener noreferrer" href="../../../../.room/templates/module.md">Модуль ↗</a></td><td><code>architecture/modules/&lt;имя&gt;.md</code> или существующее описание модуля</td></tr><tr><td>Добавляется или меняется публичная функция</td><td><a target="_blank" rel="noopener noreferrer" href="../../../../.room/templates/function.md">Функция ↗</a></td><td>Комментарий или строка документации при объявлении в исходном коде</td></tr></tbody></table></div></div><div class="why">Каждая из пяти строк задаёт условие и место записи. Ссылки в средней колонке помогают открыть нужный шаблон. Содержимое шаблонов не становится отдельными правилами. Сохраняем таблицу целиком.</div></div>
+<div class="part note-piece" data-line="15"><div class="analysis-title"><span class="type">Пояснение</span><span>Строка 15</span></div><div class="passage"><div class="note"><strong class="note-heading">Пояснение</strong><p>Шаблоны в <code>.room/</code> обновляет установщик.</p></div></div><div class="why">Это факт об установщике. Он объясняет, почему готовые материалы хранятся отдельно. В исходнике это первое предложение абзаца.</div></div>
+<div class="part rule-piece" data-line="15"><div class="analysis-title"><span class="type">Правило</span><span>Строка 15</span></div><div class="passage"><p>Заполняй их в файлах проекта. Путь каждой ссылки отсчитывай от файла, где она стоит. Свяжи карточку с относящимися к ней отчётом, контрактом, решением, модулем и зависимыми задачами. В связанных материалах дай обратные ссылки по полному ID. Если точная схема уже задана в коде, укажи её путь и имя. В контракте опиши гарантии и примеры поведения.</p></div><div class="why">Остаток того же абзаца предписывает, где заполнять шаблоны, как строить ссылки и что делать с готовой схемой. Эти действия всегда видны.</div></div></div>
+<div class="mdview">
+<p class="tip" data-original>Текст из рабочей копии. Сохранены порядок предложений, ссылки и Markdown.</p>
+<p class="tip" data-sample>Вариант для обсуждения. Подпись в первой строке цитаты задаёт её тип. Граница цитаты завершает блок. Текст за её пределами остаётся видимым.</p>
+<pre data-original>## Где хранить сведения
+
+| Когда | Шаблон | Где остаётся заполненное описание |
+|---|---|---|
+| Передаём задачу другому исполнителю | [Задача](../templates/task.md) | `management/tasks/&lt;ID&gt;.md` в основной ветке |
+| Нужны подробные проверки или был возврат | [Отчёт](../templates/report.md) | `testing/reports/&lt;ID&gt;.md` в основной ветке |
+| Несколько модулей или исполнителей зависят от одного интерфейса | [Контракт](../templates/contract.md) | `architecture/contracts/&lt;имя&gt;.md` или существующая спецификация проекта |
+| Появляется модуль, меняются его границы, связи или поток данных | [Модуль](../templates/module.md) | `architecture/modules/&lt;имя&gt;.md` или существующее описание модуля |
+| Добавляется или меняется публичная функция | [Функция](../templates/function.md) | Комментарий или строка документации при объявлении в исходном коде |
+
+Шаблоны в `.room/` обновляет установщик. Заполняй их в файлах проекта. Путь каждой ссылки отсчитывай от файла, где она стоит. Свяжи карточку с относящимися к ней отчётом, контрактом, решением, модулем и зависимыми задачами. В связанных материалах дай обратные ссылки по полному ID. Если точная схема уже задана в коде, укажи её путь и имя. В контракте опиши гарантии и примеры поведения.</pre><pre data-sample><b>## Где хранить сведения</b>
+
+| Когда | Шаблон | Где остаётся заполненное описание |
+|---|---|---|
+| Передаём задачу другому исполнителю | [Задача](../templates/task.md) | `management/tasks/&lt;ID&gt;.md` в основной ветке |
+| Нужны подробные проверки или был возврат | [Отчёт](../templates/report.md) | `testing/reports/&lt;ID&gt;.md` в основной ветке |
+| Несколько модулей или исполнителей зависят от одного интерфейса | [Контракт](../templates/contract.md) | `architecture/contracts/&lt;имя&gt;.md` или существующая спецификация проекта |
+| Появляется модуль, меняются его границы, связи или поток данных | [Модуль](../templates/module.md) | `architecture/modules/&lt;имя&gt;.md` или существующее описание модуля |
+| Добавляется или меняется публичная функция | [Функция](../templates/function.md) | Комментарий или строка документации при объявлении в исходном коде |
+
+<span class="mark-note">&gt; **Пояснение**
+&gt;
+&gt; Шаблоны в `.room/` обновляет установщик.</span>
+
+Заполняй их в файлах проекта. Путь каждой ссылки отсчитывай от файла, где она стоит. Свяжи карточку с относящимися к ней отчётом, контрактом, решением, модулем и зависимыми задачами. В связанных материалах дай обратные ссылки по полному ID. Если точная схема уже задана в коде, укажи её путь и имя. В контракте опиши гарантии и примеры поведения.</pre></div>
+</section>
+<section id="section-3" class="section" >
+<div class="section-title"><h2>Перед разработкой</h2><span class="count">03 / 06</span></div>
+<div class="block-content"><div class="part rule-piece" data-line="19"><div class="analysis-title"><span class="type">Правило</span><span>Строка 19</span></div><div class="passage"><p>Основной чат выполняет обязанности менеджера, архитектора и библиотекаря.</p></div><div class="why">Задано распределение ответственности. По этой фразе понятно, кто выполняет следующие действия.</div></div>
+<div class="part note-piece" data-line="19"><div class="analysis-title"><span class="type">Пояснение</span><span>Строка 19</span></div><div class="passage"><div class="note"><strong class="note-heading">Пояснение</strong><p>Они не требуют отдельных чатов.</p></div></div><div class="why">Вторая фраза уточняет, что для этих обязанностей не требуется три чата. Это не запрет на отдельные чаты. Оставляем рядом с первой фразой.</div></div>
+<div class="part rule-piece" data-line="21"><div class="analysis-title"><span class="type">Правило</span><span>Строка 21</span></div><div class="passage"><div class="step"><span class="dot">1.</span><p><strong>Менеджер</strong> перед передачей задачи записывает цель, вход, обязательную логику, выход, ограничения и критерии приёмки. Включает разрешённые пути к документам и тестам в границы задачи. Для небольшой правки в одном чате создавать карточку не нужно.</p></div></div><div class="why">Состав задания и его границы обязательны при передаче. Оговорка о небольшой правке определяет, когда карточку можно не создавать. Её нельзя спрятать в примере.</div></div>
+<div class="part rule-piece" data-line="22"><div class="analysis-title"><span class="type">Правило</span><span>Строка 22</span></div><div class="passage"><div class="step"><span class="dot">2.</span><p><strong>Архитектор</strong> находит поставщика и потребителей общего интерфейса. До параллельной работы согласует формат, ошибки и примеры. Основной чат сохраняет согласованный контракт в Git и указывает одну и ту же версию во всех зависимых карточках. Для общего файла назначает одного автора.</p></div></div><div class="why">Здесь определены порядок согласования интерфейса, единая версия контракта и автор общего файла. Условия и сроки выполнения относятся к правилу.</div></div>
+<div class="part example-piece" data-line="24"><div class="analysis-title"><span class="type">Пример</span><span>Строка 24</span></div><div class="passage"><details class="example"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><b>Пример</b><span class="read">Развернуть</span><span class="close">Свернуть</span></summary><p>Например, экспорт таблицы и кнопка скачивания зависят от одного правила. Если после фильтрации нет строк, экспорт возвращает только заголовки. В контракте запиши пример входных колонок и точный результат. В задаче экспорта проверь содержимое файла, в задаче интерфейса — что файл можно скачать при пустой выборке.</p></details></div><div class="why">Весь абзац иллюстрирует один условный экспорт, включая команды «запиши» и «проверь». Возврат одних заголовков при пустой выборке не является требованием ко всем проектам Room.</div></div></div>
+<div class="mdview">
+<p class="tip" data-original>Текст из рабочей копии. Сохранены порядок предложений, ссылки и Markdown.</p>
+<p class="tip" data-sample>Вариант для обсуждения. Подпись в первой строке цитаты задаёт её тип. Граница цитаты завершает блок. Текст за её пределами остаётся видимым.</p>
+<pre data-original>## Перед разработкой
+
+Основной чат выполняет обязанности менеджера, архитектора и библиотекаря. Они не требуют отдельных чатов.
+
+1. **Менеджер** перед передачей задачи записывает цель, вход, обязательную логику, выход, ограничения и критерии приёмки. Включает разрешённые пути к документам и тестам в границы задачи. Для небольшой правки в одном чате создавать карточку не нужно.
+2. **Архитектор** находит поставщика и потребителей общего интерфейса. До параллельной работы согласует формат, ошибки и примеры. Основной чат сохраняет согласованный контракт в Git и указывает одну и ту же версию во всех зависимых карточках. Для общего файла назначает одного автора.
+
+Например, экспорт таблицы и кнопка скачивания зависят от одного правила. Если после фильтрации нет строк, экспорт возвращает только заголовки. В контракте запиши пример входных колонок и точный результат. В задаче экспорта проверь содержимое файла, в задаче интерфейса — что файл можно скачать при пустой выборке.</pre><pre data-sample><b>## Перед разработкой</b>
+
+Основной чат выполняет обязанности менеджера, архитектора и библиотекаря.
+
+<span class="mark-note">&gt; **Пояснение**
+&gt;
+&gt; Они не требуют отдельных чатов.</span>
+
+1. **Менеджер** перед передачей задачи записывает цель, вход, обязательную логику, выход, ограничения и критерии приёмки. Включает разрешённые пути к документам и тестам в границы задачи. Для небольшой правки в одном чате создавать карточку не нужно.
+2. **Архитектор** находит поставщика и потребителей общего интерфейса. До параллельной работы согласует формат, ошибки и примеры. Основной чат сохраняет согласованный контракт в Git и указывает одну и ту же версию во всех зависимых карточках. Для общего файла назначает одного автора.
+
+<span class="mark-example">&gt; **Пример**
+&gt;
+&gt; Например, экспорт таблицы и кнопка скачивания зависят от одного правила. Если после фильтрации нет строк, экспорт возвращает только заголовки. В контракте запиши пример входных колонок и точный результат. В задаче экспорта проверь содержимое файла, в задаче интерфейса — что файл можно скачать при пустой выборке.</span></pre></div>
+</section>
+<section id="section-4" class="section" hidden>
+<div class="section-title"><h2>Если контракт меняется</h2><span class="count">04 / 06</span></div>
+<div class="block-content"><div class="part rule-piece" data-line="28"><div class="analysis-title"><span class="type">Правило</span><span>Строка 28</span></div><div class="passage"><div class="step"><span class="dot">1.</span><p>Разработчик сообщает основному чату, какое правило мешает выполнить задачу, и приводит пример старого и предлагаемого поведения. До согласования продолжает только независимую часть работы.</p></div></div><div class="why">До решения можно продолжать только независимую часть. Требование привести пример старого и нового поведения само является правилом.</div></div>
+<div class="part rule-piece" data-line="29"><div class="analysis-title"><span class="type">Правило</span><span>Строка 29</span></div><div class="passage"><div class="step"><span class="dot">2.</span><p>Архитектор проверяет все места вызова, совместимость и риски. Для несовместимого изменения согласует с владельцем проекта переход и откат. Если выбор важен для будущих задач, сохраняет причины и отклонённые варианты в <a target="_blank" rel="noopener noreferrer" href="../../../../.room/templates/decision.md">решении ↗</a>.</p></div></div><div class="why">Проверка совместимости обязательна. Согласование перехода и отката требуется при несовместимом изменении. Условие остаётся в том же пункте.</div></div>
+<div class="part rule-piece" data-line="30"><div class="analysis-title"><span class="type">Правило</span><span>Строка 30</span></div><div class="passage"><div class="step"><span class="dot">3.</span><p>Основной чат фиксирует решение, версию контракта и затронутые карточки в основной ветке, сообщает исполнителям, какой коммит читать. Прежняя версия остаётся доступна по ссылке или коммиту. Если изменение отклонено, сохраняет причину в карточке.</p></div></div><div class="why">Доступность прежней версии — проверяемое требование. Хотя предложение сформулировано как описание, оно задаёт результат, который нужно обеспечить.</div></div>
+<div class="part rule-piece" data-line="31"><div class="analysis-title"><span class="type">Правило</span><span>Строка 31</span></div><div class="passage"><div class="step"><span class="dot">4.</span><p>Основной чат указывает порядок объединения зависимых задач. Разработчик обновляет реализацию и вызовы в согласованных пределах. Проверяющий повторяет ревью для нового коммита, проверяет обе стороны обмена и прежних потребителей, которым обещана совместимость.</p></div></div><div class="why">Порядок объединения, изменение вызовов и повторная проверка связаны. В пункте участвуют три стороны, поэтому фильтр одной роли может скрыть нужный контекст.</div></div></div>
+<div class="mdview">
+<p class="tip" data-original>Текст из рабочей копии. Сохранены порядок предложений, ссылки и Markdown.</p>
+<p class="tip" data-sample>В этом разделе всё содержимое относится к требованиям. Достаточно существующего заголовка.</p>
+<pre data-original>## Если контракт меняется
+
+1. Разработчик сообщает основному чату, какое правило мешает выполнить задачу, и приводит пример старого и предлагаемого поведения. До согласования продолжает только независимую часть работы.
+2. Архитектор проверяет все места вызова, совместимость и риски. Для несовместимого изменения согласует с владельцем проекта переход и откат. Если выбор важен для будущих задач, сохраняет причины и отклонённые варианты в [решении](../templates/decision.md).
+3. Основной чат фиксирует решение, версию контракта и затронутые карточки в основной ветке, сообщает исполнителям, какой коммит читать. Прежняя версия остаётся доступна по ссылке или коммиту. Если изменение отклонено, сохраняет причину в карточке.
+4. Основной чат указывает порядок объединения зависимых задач. Разработчик обновляет реализацию и вызовы в согласованных пределах. Проверяющий повторяет ревью для нового коммита, проверяет обе стороны обмена и прежних потребителей, которым обещана совместимость.</pre><pre data-sample><b>## Если контракт меняется</b>
+
+1. Разработчик сообщает основному чату, какое правило мешает выполнить задачу, и приводит пример старого и предлагаемого поведения. До согласования продолжает только независимую часть работы.
+2. Архитектор проверяет все места вызова, совместимость и риски. Для несовместимого изменения согласует с владельцем проекта переход и откат. Если выбор важен для будущих задач, сохраняет причины и отклонённые варианты в [решении](../templates/decision.md).
+3. Основной чат фиксирует решение, версию контракта и затронутые карточки в основной ветке, сообщает исполнителям, какой коммит читать. Прежняя версия остаётся доступна по ссылке или коммиту. Если изменение отклонено, сохраняет причину в карточке.
+4. Основной чат указывает порядок объединения зависимых задач. Разработчик обновляет реализацию и вызовы в согласованных пределах. Проверяющий повторяет ревью для нового коммита, проверяет обе стороны обмена и прежних потребителей, которым обещана совместимость.</pre></div>
+</section>
+<section id="section-5" class="section" hidden>
+<div class="section-title"><h2>При разработке и приёмке</h2><span class="count">05 / 06</span></div>
+<div class="block-content"><div class="part rule-piece" data-line="35"><div class="analysis-title"><span class="type">Правило</span><span>Строка 35</span></div><div class="passage"><div class="step"><span class="dot">•</span><p><strong>Разработчик</strong> вместе с кодом обновляет описания затронутых публичных функций и модулей. Для внутренней функции поясняет только существенные причины и ограничения. Переносит проверяемые примеры контракта в тесты. Когда автоматическая проверка недоступна, передаёт шаги, ожидаемый и фактический результат. Если нужен файл вне задания, согласует расширение границ до правки.</p></div></div><div class="why">Автор обновляет описания и проверяет примеры. Условия ручной проверки и расширения границ остаются видимыми.</div></div>
+<div class="part rule-piece" data-line="36"><div class="analysis-title"><span class="type">Правило</span><span>Строка 36</span></div><div class="passage"><div class="step"><span class="dot">•</span><p><strong>Проверяющий</strong> сверяет конкретный коммит с карточкой и согласованной версией контракта. Независимо выбирает проверки по изменениям, включая архитектуру, поведение потребителей и точность примеров в документации. Если описание расходится с кодом, возвращает воспроизведение и ссылку на расхождение. Сам файлы не меняет.</p></div></div><div class="why">Здесь заданы версия проверки, самостоятельный выбор проверок и действия при расхождении. Запрет менять файлы относится к этой же роли.</div></div>
+<div class="part rule-piece" data-line="37"><div class="analysis-title"><span class="type">Правило</span><span>Строка 37</span></div><div class="passage"><div class="step"><span class="dot">•</span><p><strong>Библиотекарь</strong> после объединения сверяет фактическое поведение с описанием модуля, контрактом и руководством пользователя. Обновляет ссылки и сведения о подтверждённых возможностях. Сохраняет причины отказа от решений и условия пересмотра. Если обнаружено расхождение в реализации, передаёт его на доработку.</p></div></div><div class="why">После объединения у основного чата остаются обязанности библиотекаря. Порядок действий при обнаружении расхождения — часть требования.</div></div></div>
+<div class="mdview">
+<p class="tip" data-original>Текст из рабочей копии. Сохранены порядок предложений, ссылки и Markdown.</p>
+<p class="tip" data-sample>В этом разделе всё содержимое относится к требованиям. Достаточно существующего заголовка.</p>
+<pre data-original>## При разработке и приёмке
+
+- **Разработчик** вместе с кодом обновляет описания затронутых публичных функций и модулей. Для внутренней функции поясняет только существенные причины и ограничения. Переносит проверяемые примеры контракта в тесты. Когда автоматическая проверка недоступна, передаёт шаги, ожидаемый и фактический результат. Если нужен файл вне задания, согласует расширение границ до правки.
+- **Проверяющий** сверяет конкретный коммит с карточкой и согласованной версией контракта. Независимо выбирает проверки по изменениям, включая архитектуру, поведение потребителей и точность примеров в документации. Если описание расходится с кодом, возвращает воспроизведение и ссылку на расхождение. Сам файлы не меняет.
+- **Библиотекарь** после объединения сверяет фактическое поведение с описанием модуля, контрактом и руководством пользователя. Обновляет ссылки и сведения о подтверждённых возможностях. Сохраняет причины отказа от решений и условия пересмотра. Если обнаружено расхождение в реализации, передаёт его на доработку.</pre><pre data-sample><b>## При разработке и приёмке</b>
+
+- **Разработчик** вместе с кодом обновляет описания затронутых публичных функций и модулей. Для внутренней функции поясняет только существенные причины и ограничения. Переносит проверяемые примеры контракта в тесты. Когда автоматическая проверка недоступна, передаёт шаги, ожидаемый и фактический результат. Если нужен файл вне задания, согласует расширение границ до правки.
+- **Проверяющий** сверяет конкретный коммит с карточкой и согласованной версией контракта. Независимо выбирает проверки по изменениям, включая архитектуру, поведение потребителей и точность примеров в документации. Если описание расходится с кодом, возвращает воспроизведение и ссылку на расхождение. Сам файлы не меняет.
+- **Библиотекарь** после объединения сверяет фактическое поведение с описанием модуля, контрактом и руководством пользователя. Обновляет ссылки и сведения о подтверждённых возможностях. Сохраняет причины отказа от решений и условия пересмотра. Если обнаружено расхождение в реализации, передаёт его на доработку.</pre></div>
+</section>
+<section id="section-6" class="section" hidden>
+<div class="section-title"><h2>Передача и история</h2><span class="count">06 / 06</span></div>
+<div class="block-content"><div class="part rule-piece" data-line="41"><div class="analysis-title"><span class="type">Правило</span><span>Строка 41</span></div><div class="passage"><p>Основной чат оставляет в «Передаче» текущую версию, краткий вывод, открытые замечания и следующий шаг. Подробности добавляет в один отчёт задачи в порядке событий. Для каждого SHA сохраняет отдельно сводку разработчика, независимый вердикт с основаниями, причины возврата и проверку исправлений. При переносе записей из карточки сохрани прежние результаты и ссылки. Проверяющий передаёт текст без записи в репозиторий.</p></div><div class="why">Вместе видны текущая передача, подробности по версиям, сохранение прежних результатов и граница полномочий проверяющего.</div></div>
+<div class="part example-piece" data-line="43"><div class="analysis-title"><span class="type">Пример</span><span>Строка 43</span></div><div class="passage"><details class="example"><summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><b>Пример</b><span class="read">Развернуть</span><span class="close">Свернуть</span></summary><p>Например, в карточке <code>TASK-012</code> ссылка «Отчёт» ведёт на <code>../../testing/reports/TASK-012.md</code>, в отчёте ссылка «TASK-012» — на <code>../../management/tasks/TASK-012.md</code>.</p></details></div><div class="why">TASK-012 и два относительных пути показывают одну пару взаимных ссылок. Общее требование к ссылкам находится в разделе «Где хранить сведения».</div></div>
+<div class="part rule-piece" data-line="45"><div class="analysis-title"><span class="type">Правило</span><span>Строка 45</span></div><div class="passage"><p>Перед <code>DONE</code> укажи проверку итогового коммита, сверенные документы или причину, почему обновление не нужно. В «Результате» раздели реализацию, подтверждённый эффект, доступность и ограничения. Если эффект ещё не измерен или выпуск только планируется, так и напиши.</p></div><div class="why">Это обязательные действия перед закрытием. Они идут после примера в исходнике и остаются видимыми, даже когда пример свёрнут.</div></div></div>
+<div class="mdview">
+<p class="tip" data-original>Текст из рабочей копии. Сохранены порядок предложений, ссылки и Markdown.</p>
+<p class="tip" data-sample>Вариант для обсуждения. Подпись в первой строке цитаты задаёт её тип. Граница цитаты завершает блок. Текст за её пределами остаётся видимым.</p>
+<pre data-original>## Передача и история
+
+Основной чат оставляет в «Передаче» текущую версию, краткий вывод, открытые замечания и следующий шаг. Подробности добавляет в один отчёт задачи в порядке событий. Для каждого SHA сохраняет отдельно сводку разработчика, независимый вердикт с основаниями, причины возврата и проверку исправлений. При переносе записей из карточки сохрани прежние результаты и ссылки. Проверяющий передаёт текст без записи в репозиторий.
+
+Например, в карточке `TASK-012` ссылка «Отчёт» ведёт на `../../testing/reports/TASK-012.md`, в отчёте ссылка «TASK-012» — на `../../management/tasks/TASK-012.md`.
+
+Перед `DONE` укажи проверку итогового коммита, сверенные документы или причину, почему обновление не нужно. В «Результате» раздели реализацию, подтверждённый эффект, доступность и ограничения. Если эффект ещё не измерен или выпуск только планируется, так и напиши.</pre><pre data-sample><b>## Передача и история</b>
+
+Основной чат оставляет в «Передаче» текущую версию, краткий вывод, открытые замечания и следующий шаг. Подробности добавляет в один отчёт задачи в порядке событий. Для каждого SHA сохраняет отдельно сводку разработчика, независимый вердикт с основаниями, причины возврата и проверку исправлений. При переносе записей из карточки сохрани прежние результаты и ссылки. Проверяющий передаёт текст без записи в репозиторий.
+
+<span class="mark-example">&gt; **Пример**
+&gt;
+&gt; Например, в карточке `TASK-012` ссылка «Отчёт» ведёт на `../../testing/reports/TASK-012.md`, в отчёте ссылка «TASK-012» — на `../../management/tasks/TASK-012.md`.</span>
+
+Перед `DONE` укажи проверку итогового коммита, сверенные документы или причину, почему обновление не нужно. В «Результате» раздели реализацию, подтверждённый эффект, доступность и ограничения. Если эффект ещё не измерен или выпуск только планируется, так и напиши.</pre></div>
+</section>
+<div class="pagination"><button id="back">← Назад</button><span id="position" role="status">3 из 6</span><button id="next">Дальше →</button></div>
+</div></div>
+<footer><span>Текст из Room · 2c20121 · Классификация предложена для обсуждения. Оригинал сохранён без правок.</span><a href="../PROP-007.md#итоги-обсуждения-в-room" target="_blank" rel="noopener">О предложении ↗</a></footer>
+</main><dialog id="index" aria-labelledby="pop-title"><div class="popbar"><h2 id="pop-title">Индекс основного чата</h2><button id="close-index">Закрыть ×</button></div><p>Фрагмент для одного файла. Название документа обозначает вводный текст до первого подзаголовка.</p><pre>## .room/workflows/documentation.md
+
+- Документация задачи
+- Где хранить сведения
+- Перед разработкой
+- Если контракт меняется
+- При разработке и приёмке
+- Передача и история</pre></dialog>
+<script>(function interactions(){
+ const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+ const root=document.body;
+ const tabs=all('[data-tab]'), choices=all('[data-index]'),sections=all('section.section');
+ const help={
+  board:'Требования и исключения видны сразу. Пояснения стоят рядом, примеры можно раскрыть.',
+  analysis:'Мой разбор каждого фрагмента. Цвет и подпись показывают его назначение, ниже дано обоснование.',
+  original:'Исходный Markdown выбранного раздела. В документе пока нет специальных меток.',
+  sample:'Предложение для доски. Два типа подписанных цитат внутри обычных разделов Markdown.'
+ };
+ const previous=new Map();
+ let current=2;
+ function showTab(next){
+   const old=root.dataset.view;
+   if(old==='board')for(const el of all('.example'))previous.set(el,el.open);
+   root.dataset.view=next;
+   for(const t of tabs)t.setAttribute('aria-pressed',String(t.dataset.tab===next));
+   for(const el of all('.example'))el.open=next==='analysis'||previous.get(el)===true;
+   $('#intro').textContent=help[next]
+ }
+ function showGroup(key,change=false){
+    current=key;
+    choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===key)));
+    sections.forEach((s,i)=>s.hidden=i!==key);
+    $('#back').disabled=key===0;$('#next').disabled=key===sections.length-1;
+    $('#position').textContent=(key+1)+' из '+sections.length;
+    if(change){
+      try{history.replaceState(null,'','#section-'+(key+1))}catch{}
+      const target=$('.panel');
+      if(target.getBoundingClientRect().top<0||innerWidth<810)target.scrollIntoView({block:'start'});
+    }
+ }
+ function fromURL(){const n=Number(location.hash.replace(/^#section-/,''));showGroup(n>=1&&n<=6&&Number.isInteger(n)?n-1:2)}
+ tabs.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+ choices.forEach(b=>b.onclick=()=>showGroup(+b.dataset.index,true));
+ $('#back').onclick=()=>showGroup(Math.max(0,current-1),true);
+ $('#next').onclick=()=>showGroup(Math.min(5,current+1),true);
+ $('#show-index').onclick=()=>$('#index').showModal();$('#close-index').onclick=()=>$('#index').close();
+ window.addEventListener('hashchange',fromURL);
+ fromURL();showTab('board')
+})();</script>
+</body></html>

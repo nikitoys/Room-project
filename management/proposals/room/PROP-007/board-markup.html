@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fLhb9YvIdGwEo56AXEq/gwRq4/SCcu8jhgJq5mHnEvg='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room · Разметка двух документов · № 35</title><style>*{box-sizing:border-box}
+:root{color-scheme:light;--text:#173349;--faint:#526a7c;--rule:#d8e3e9;--green:#00695c;--pale:#e1f3ee;font:15px/1.48 "Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:#f4f7fa}
+body,h1,h2,h3,p,pre{margin:0}
+[hidden],.joint .plain,.joint .subtitle{display:none!important}.alias{display:none}
+.joint .alias{display:block}
+button,input{color:inherit;font:inherit;background:transparent;padding:0;border:0;min-width:0}
+button,summary{cursor:pointer}
+a,button{color:var(--green)}
+a{text-decoration:none;font-weight:600}
+a:hover,.full:hover,article button:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #498cd5;outline-offset:2px}
+summary:focus-visible,.pane:focus-visible,.fragment:focus-visible{outline-offset:-3px}
+main{width:min(1460px,100%);margin:auto;padding:0 clamp(16px,4vw,62px)}
+header,.brand,.lead,.switch,.bar,.docbar,.tools label,.chips,.subtitle,.piece>summary,.line,.gtop,.modalbar,footer{display:flex;align-items:center;gap:12px}
+header,.lead,.bar,.docbar,.line,.gtop,.modalbar,footer{justify-content:space-between}
+header{height:68px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--faint)}
+.brand strong{color:var(--text);font-size:20px;letter-spacing:-.7px}
+.brand span{color:#92a7b3;font-size:19px}
+.badge,.counter{font-size:13px;font-weight:600;padding:4px 10px;border-radius:7px}
+.badge{border:1px solid #d5dfe6}
+.counter{color:var(--green);background:var(--pale)}
+.lead{margin:24px 0 8px;flex-wrap:wrap}
+h1{font-size:clamp(26px,2.4vw,36px);line-height:1.26;letter-spacing:-.04em;font-weight:650}
+h2{font-size:19px;font-weight:640;letter-spacing:-.02em}
+h3{font-size:16px;font-weight:620;letter-spacing:-.015em}
+.switch{border:1px solid var(--rule);padding:4px;gap:2px;background:#fff;border-radius:11px;font-size:14px;font-weight:600}
+.switch button{border-radius:8px;padding:8px 13px;color:var(--faint)}
+.switch button:hover{background:#edf4f7}
+.switch button[aria-pressed=true]{background:var(--green);color:white}
+.intro{color:var(--faint);margin:0 0 22px}
+.layout{display:grid;grid-template-columns:minmax(338px,2fr) minmax(0,3fr);gap:22px;align-items:start}
+aside,.board,article,dialog{min-width:0;background:#fff;border-radius:15px;border:1px solid var(--rule);box-shadow:0 2px 6px #12334a06;overflow:hidden}
+.bar{margin:0 20px;min-height:53px;border-bottom:1px solid var(--rule)}
+.doc{padding:14px 20px}
+.doc+.doc{border-top:1px solid var(--rule)}
+.path,.fragment,.muted,pre,code{font:13px/1.45 Consolas,ui-monospace,monospace;overflow-wrap:anywhere}
+.path{margin:2px 0 7px;color:var(--faint)}
+.full,.line,.help,.chips,footer,.nothing,.meta{font-size:13px}
+.full,.line a,article button{font-weight:600}
+.fragment{display:block;width:100%;text-align:left;padding:5px 10px;border-radius:7px;color:#164e80;border-left:3px solid transparent;margin:2px 0}
+.fragment code{font-size:14px;font-weight:600;display:block}
+.tag{color:var(--green);font-size:12px;font-weight:600}
+.fragment:hover{background:#eef6fa}
+.fragment[aria-pressed=true]{background:var(--pale);border-left-color:#137867}
+.muted{padding:3px 12px;color:#617686}
+.help{padding:12px 20px;color:var(--faint);border-top:1px solid var(--rule);background:#f9fbfc}
+.tools{padding:15px 20px 11px}
+.tools label{border:1px solid #c9d7e0;border-radius:8px;min-height:41px;padding:0 12px;color:var(--faint);gap:10px}
+.tools label:focus-within{outline:2px solid #3980b1;outline-offset:1px}
+.tools input{width:100%;outline:none;color:var(--text);font-size:14px}
+.chips{margin:10px 0 0;gap:7px;flex-wrap:wrap;color:var(--faint)}
+.chips button{border-radius:6px;border:1px solid #d5e5e7;padding:2px 8px;background:#f8fbfc}
+.chips button:hover,.chips button[aria-pressed=true]{background:var(--pale);border-color:#6fbda9}
+.chips button:last-child{margin-left:auto;background:white;border-color:transparent}
+.pane{height:490px;padding:2px 20px 20px;overflow:auto;scrollbar-color:#b9c9d1 transparent;scrollbar-width:thin}
+.subtitle{padding:9px 0 8px;color:#355975;font-weight:600;gap:8px;font-size:15px}
+.subtitle i{background:#327aab;border-radius:50%;width:8px;height:8px;flex:none}
+.pieces+.pieces .subtitle i{background:#067463}
+.pieces+.pieces .subtitle{margin-top:11px}
+.piece{border:1px solid var(--rule);border-radius:10px;margin-bottom:7px;overflow:hidden}
+.piece[open]{border-color:#91c7bc}
+.piece>summary{list-style:none;padding:12px 14px;min-height:51px;line-height:1.35}
+.piece>summary::-webkit-details-marker{display:none}
+.piece>summary:hover,.piece[open]>summary{background:#f0f9f6}
+.number{color:#637b8a;font:13px/1.4 Consolas,monospace}
+.name b{font-weight:600}
+.name small{font-size:13px;color:var(--faint);margin-top:3px}
+.arr{font:22px/1 Arial,sans-serif;color:#597286;margin-left:auto}
+.piece[open] .arr{transform:rotate(90deg)}
+.excerpt{padding:12px 16px 16px;border-top:1px solid var(--rule)}
+.line{color:var(--faint);flex-wrap:wrap;gap:6px}
+.line small{font:inherit}
+.md{overflow-wrap:anywhere;font-size:14.5px;line-height:1.6}
+.md pre,.md code,.mapping pre{background:#eff4f7;border-radius:5px;color:#163d55}
+.md pre,.mapping pre{padding:12px;white-space:pre-wrap}
+.md code{padding:1px 3px}
+.md ul,.md ol{padding-left:22px;margin:0}
+.md p,.md pre,.md li,.scroll,.mapping pre{margin-top:10px}
+.ref{color:#176181}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px;border:1px solid var(--rule);vertical-align:top}
+th{background:#edf4f6}
+mark{background:#ffeaad;color:#503b05;border-radius:3px}
+.g{padding:14px 16px;background:#eef5fb;color:#225276;border-radius:10px;margin:3px 0 10px}
+.g p{font-size:14px;margin-top:3px}
+.gtop{font-size:16px}
+.gtop span{font-size:13px;white-space:nowrap}
+.mapping{font-size:13px;margin-top:9px}
+.mapping summary{font-weight:600;color:var(--green)}
+.mapping pre{background:white}
+.nothing{padding:26px 8px;text-align:center;color:var(--faint)}
+.notes{margin-top:24px}
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px}
+article{padding:17px 20px;display:flex;flex-direction:column;gap:7px}
+article p{font-size:14px;color:var(--faint)}
+article button{font-size:14px;text-align:left;margin-top:auto;padding-top:5px}
+footer{color:var(--faint);margin:20px 0 24px;flex-wrap:wrap}
+dialog{max-width:none;max-height:92vh;width:min(900px,95vw);padding:0;color:var(--text)}
+dialog::backdrop{background:#0f30456b}
+body:has(dialog[open]){overflow:hidden}
+.modalbar{padding:12px 22px;border-bottom:1px solid var(--rule);gap:6px}
+.modalbar button{flex:none;padding:8px;font-weight:600}
+.source{white-space:pre-wrap;overflow:auto;font-size:14px;line-height:1.58;padding:15px 22px;max-height:70vh}
+.source .tag{font-size:14px;background:#daf2e9}
+@media(min-width:1450px){.pane{height:495px}}
+@media(max-width:980px){main{padding:0 20px}.layout,.cases{gap:14px}.doc,.tools{padding:12px 14px}.bar{margin:0 14px}.pane{padding:2px 14px 16px}.fragment code{font-size:13px}.chips{gap:5px}.chips button{padding:3px 5px}}
+@media(max-width:800px){.layout,.cases{grid-template-columns:minmax(0,1fr)}.sources{display:grid;grid-template-columns:1fr 1fr}.doc+.doc{border-top:0;border-left:1px solid var(--rule)}.board{scroll-margin:10px}.pane{height:auto;max-height:70vh}.lead{margin-top:18px}.intro{font-size:14px;margin:11px 0 15px}.switch{font-size:13px}}
+@media(max-width:610px){main{padding:0 13px}.sources{display:block}.doc+.doc{border-left:0;border-top:1px solid var(--rule)}.switch{width:100%;gap:0}.switch button{flex:1;text-align:center;padding:8px 3px}header{height:54px}.brand{gap:6px}.brand svg{width:25px;height:25px}.brand strong{font-size:17px}.badge{font-size:12px}.bar{min-height:45px}h2{font-size:17px}.chips span{display:none}.chips{font-size:12px}.piece>summary{gap:9px;font-size:14px;padding:11px}.excerpt{padding:11px}.path{font-size:12px}.modalbar,.source{padding:12px}.modalbar button{font-size:13px}.modalbar h2{font-size:15px}.source{font-size:13px}.name small{font-size:12px}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#087568"/><path stroke="white" stroke-width="4" stroke-linecap="round" d="M9 10v12M16 10v5M23 10v9"/></svg><strong>Room</strong><span>/</span> PROP-007</div><span class="badge">Пример · № 35</span></header>
+<div class="lead"><h1>Правила локальной доски</h1>
+<div role="group" aria-label="Представление доски" class="switch"><button data-mode="separate" aria-pressed="true">По документам</button><button data-mode="joint" aria-pressed="false">Общая группа</button></div>
+</div>
+<p class="intro" id="explain" aria-live="polite">Пять меток выделяют разделы в двух файлах. Названия и границы записей задают заголовки Markdown.</p>
+<div class="layout">
+<aside>
+<div class="bar"><h2>Разметка</h2><span class="counter">2 файла</span></div>
+<div class="sources"><div class="doc">
+ <div class="docbar"><h3>Контракт</h3><button class="full" data-open="doc0">Весь текст <span aria-hidden="true">↗</span></button></div>
+ <div class="path">architecture/contracts/room-board.md</div>
+ <div class="muted"><code>## Идентификаторы</code></div>
+<button class="fragment" data-to="1"><span class="tag">&lt;!-- rule --&gt;</span><code>## Формат</code></button>
+<button class="fragment" data-to="2"><span class="tag">&lt;!-- rule --&gt;</span><code>## Запуск и проверка</code></button>
+</div><div class="doc">
+ <div class="docbar"><h3>Модуль</h3><button class="full" data-open="doc1">Весь текст <span aria-hidden="true">↗</span></button></div>
+ <div class="path">architecture/modules/room-board.md</div>
+ <div class="muted"><code>## Назначение и границы</code></div>
+<div class="muted"><code>## Интерфейсы и зависимости</code></div>
+<button class="fragment" data-to="3"><span class="tag">&lt;!-- rule --&gt;</span><code>## Как проходит сборка</code></button>
+<button class="fragment" data-to="4"><span class="tag">&lt;!-- rule --&gt;</span><code>## Совместимость с установщиком</code></button>
+<button class="fragment" data-to="5"><span class="tag">&lt;!-- rule --&gt;</span><code>## Как проверить изменение</code></button>
+</div></div>
+<p class="help">Серые заголовки в этом примере пропущены. Кнопка «Весь текст» открывает документ целиком с добавленными метками.</p>
+</aside>
+<div class="board">
+<div class="bar"><h2>На доске</h2><span class="counter" id="count" role="status">5 из 5</span></div>
+<div class="tools">
+<label><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg><input id="q" type="search" placeholder="Поиск по тексту и заголовкам" aria-label="Поиск по тексту и заголовкам"></label>
+<div class="chips"><span>Попробуй</span><button data-search="TASK-012">TASK-012</button><button data-search="снимок">снимок</button><button data-search="ссылк">ссылк…</button><button data-search="">Сбросить</button></div>
+</div>
+<div class="pane" id="pane" tabindex="0" aria-label="Разделы на доске">
+<div class="group" hidden>
+<div class="g"><div class="gtop"><strong>Изменение самой доски</strong><span>№ 35</span></div>
+<p>При изменении генератора или формата карточек</p><p>Разработчик, проверяющий</p>
+<details class="mapping"><summary>Как задана связь между разделами</summary><p>Заголовок группы, адресаты и подписи пяти ссылок взяты из строки 35 пробного реестра. Автор этой строки выбрал разделы вручную.</p><pre>| 35 | Изменение самой доски | При изменении генератора или формата карточек | Разработчик, проверяющий | [Формат карточек](../../../../architecture/contracts/room-board.md#формат) · [Ожидаемое поведение](../../../../architecture/contracts/room-board.md#запуск-и-проверка) · [Сборка и безопасность](../../../../architecture/modules/room-board.md#как-проходит-сборка) · [Совместимость](../../../../architecture/modules/room-board.md#совместимость-с-установщиком) · [Проверка изменений](../../../../architecture/modules/room-board.md#как-проверить-изменение) |</pre></details>
+</div></div>
+<div class="nothing" hidden>Совпадений нет. Попробуй другое слово.</div>
+<section class="pieces">
+ <h3 class="subtitle"><i></i>Контракт v1 · Карточки, отчёты и локальная доска</h3>
+ <details class="piece" id="r1" data-n="1">
+  <summary><span class="number">01</span><span class="name"><b class="plain">Формат</b><b class="alias">Формат карточек</b><small class="alias">Контракт · Формат</small></span><span class="arr">›</span></summary>
+  <div class="excerpt"><div class="line"><small>Строки 11–24 в исходнике</small><a target="_blank" rel="noopener" href="../../../../architecture/contracts/room-board.md#формат">Контракт ↗</a></div>
+  <div class="md"><p>Карточка находится в <code>management/tasks/&lt;ID&gt;.md</code>, отчёт при необходимости в <code>testing/reports/&lt;ID&gt;.md</code>. В начале карточки оставляем прежний формат, например</p>
+<pre># TASK-012 — Показать заголовки пустого экспорта
+
+- **Состояние** — TODO
+- **Исполнитель** — свободно
+- **Приоритет и зависимости** — обычный, после [TASK-011](TASK-011.md)
+- **Резерв** — нет</pre>
+<p>Четыре состояния — <code>TODO</code>, <code>IN_PROGRESS</code>, <code>REVIEW</code>, <code>DONE</code>. Резерв действует в двух средних состояниях. Сохраняем текст условий, без автоматического назначения по ссылкам. У старых карточек без резерва сохраняем доступ к границам задачи. Заголовки остального текста могут различаться. В новых карточках «Передача» содержит текущее состояние, «Результат» — реализацию, подтверждённый эффект, доступность и ограничения. Относительные Markdown-ссылки на отчёт, контракт, решение, модуль и другие карточки разрешаются от исходного документа. Связанные материалы ссылаются обратно по ID. Проверяющий не пишет файлы. Подробности ревью и возвратов переносит основной чат, сохраняя отчёт разработчика и предыдущие проверки.</p></div></div>
+ </details>
+<details class="piece" id="r2" data-n="2">
+  <summary><span class="number">02</span><span class="name"><b class="plain">Запуск и проверка</b><b class="alias">Ожидаемое поведение</b><small class="alias">Контракт · Запуск и проверка</small></span><span class="arr">›</span></summary>
+  <div class="excerpt"><div class="line"><small>Строки 26–37 в исходнике</small><a target="_blank" rel="noopener" href="../../../../architecture/contracts/room-board.md#запуск-и-проверка">Контракт ↗</a></div>
+  <div class="md"><p>В основной копии из корня проекта после изменения карточек основной чат выполняет <code>node .room/board.cjs</code>. Команда обновляет только локальный <code>.room/board.html</code>, исключённый из Git. Вход — текущие файлы на диске, в том числе ещё не закоммиченные правки. В другой копии снимок относится к её содержимому. Доску открывают с диска и обновляют после пересборки. Сети, сервера, установки пакетов и фонового процесса нет.</p>
+<div class="scroll"><table><tr><th>Сценарий</th><th>Ожидание</th></tr><tr><td>Пример выше, TASK-011 закрыта</td><td>TASK-012 в TODO, связь с TASK-011 доступна. Счётчик закрытых равен одному из двух</td></tr><tr><td>Смена статуса на REVIEW и пересборка</td><td>Задача перемещена, видны исполнитель и резерв, фильтры работают локально</td></tr><tr><td>Нет карточек или старый формат</td><td>Понятное пустое состояние либо сводка доступных данных без миграции</td></tr><tr><td>Неизвестный статус, битая ссылка, текст с HTML</td><td>Проблема видна, статус не придумывается, нет исполнения разметки и выхода за пределы проекта по ссылке</td></tr></table></div>
+<p>При ошибке генерации сообщить причину, сохранить карточки и предыдущий снимок. Работу по Markdown можно продолжать. Изменения формата согласует основной чат с авторами шаблона, установщика и доски. Совместимость проверяем на прежних карточках и при обновлении установленного проекта.</p></div></div>
+ </details></section><section class="pieces">
+ <h3 class="subtitle"><i></i>Модуль · Локальная доска Room</h3>
+ <details class="piece" id="r3" data-n="3">
+  <summary><span class="number">03</span><span class="name"><b class="plain">Как проходит сборка</b><b class="alias">Сборка и безопасность</b><small class="alias">Модуль · Как проходит сборка</small></span><span class="arr">›</span></summary>
+  <div class="excerpt"><div class="line"><small>Строки 15–21 в исходнике</small><a target="_blank" rel="noopener" href="../../../../architecture/modules/room-board.md#как-проходит-сборка">Модуль ↗</a></div>
+  <div class="md"><ol start="1"><li>Генератор читает с диска файлы <code>management/tasks/ROOM-NNN.md</code> и <code>TASK-NNN.md</code>, включая незакоммиченные правки. Учитывает номера от трёх цифр. Одноимённые номера разных префиксов остаются разными задачами. При отсутствии карточек показывает подсказку.</li><li>Заголовок и поля в начале карточки задают сводку. Неизвестные и пропущенные состояния показаны отдельно. Общий прогресс учитывает все карточки. Поиск по полному ID выбирает именно эту задачу. Поиск по фрагменту текста, исполнителю и состоянию меняет число видимых задач и счётчики колонок.</li><li>Подробности открываются по нажатию на задачу. Резерв действует при <code>IN_PROGRESS</code> и <code>REVIEW</code>. У прежних задач границы можно прочитать в исходных разделах. Например, ссылка на <code>TASK-011</code> в условиях <code>TASK-012</code> открывает первую карточку. Если она закрыта и больше задач нет, на доске видно «Готово 1 из 2».</li><li>Разметку HTML генератор экранирует. Встроенный скрипт разрешён по контрольной сумме. Простые Markdown-ссылки разрешаются относительно исходной карточки. Переход разрешён только на существующий Markdown-файл внутри проекта без файловых ссылок в пути. Недоступные документы и внешние адреса отмечены предупреждением. Локальные пути к исходникам показаны текстом. Поддержка полного синтаксиса Markdown не предусмотрена.</li><li>Готовый временный файл заменяет снимок переименованием. При ошибке команда возвращает ненулевой код и сообщает причину. Карточки и предыдущий снимок сохраняются. Перед повтором устрани причину, например сохрани собственный HTML под другим именем.</li></ol></div></div>
+ </details>
+<details class="piece" id="r4" data-n="4">
+  <summary><span class="number">04</span><span class="name"><b class="plain">Совместимость с установщиком</b><b class="alias">Совместимость</b><small class="alias">Модуль · Совместимость с установщиком</small></span><span class="arr">›</span></summary>
+  <div class="excerpt"><div class="line"><small>Строки 23–27 в исходнике</small><a target="_blank" rel="noopener" href="../../../../architecture/modules/room-board.md#совместимость-с-установщиком">Модуль ↗</a></div>
+  <div class="md"><p>Новая установка записывает <code>taskPrefix: &quot;TASK&quot;</code> в <code>.room/installation.json</code> формата 1. Для прежней записи без поля действует <code>ROOM</code>. При <code>update --task-prefix=TASK</code> меняется правило в блоке Room в <code>AGENTS.md</code> и выбор сохраняется при следующих обновлениях. После <code>ROOM-021</code> следующей будет <code>TASK-022</code>. Команда <code>update --task-prefix=ROOM</code> возвращает прежний префикс. Номер выбирает основной чат. Ветка, карточки и отчёты сохраняются. С <code>--dry-run</code> виден план без записи.</p>
+<p>Установщик проверяет конфликты путей и контрольные суммы управляемых файлов до записи. Снимок не входит в манифест. Первая строка содержит SHA-256 остального HTML с окончаниями строк LF. Генератор не заменяет изменённый снимок. При <code>remove</code> установщик самостоятельно проверяет эту же сумму и удаляет нетронутый снимок. Изменённый HTML остаётся с предупреждением. После снятия исключений Git проверь, что личные данные из снимка не попадают в коммит.</p></div></div>
+ </details>
+<details class="piece" id="r5" data-n="5">
+  <summary><span class="number">05</span><span class="name"><b class="plain">Как проверить изменение</b><b class="alias">Проверка изменений</b><small class="alias">Модуль · Как проверить изменение</small></span><span class="arr">›</span></summary>
+  <div class="excerpt"><div class="line"><small>Строки 29–33 в исходнике</small><a target="_blank" rel="noopener" href="../../../../architecture/modules/room-board.md#как-проверить-изменение">Модуль ↗</a></div>
+  <div class="md"><ul><li>Выполни <code>node --test testing/tests/room-board.test.cjs testing/tests/room-setup.test.cjs</code>. Тесты создают временные проекты, проверяют старые и новые карточки, ошибки, выход за границы через ссылки, обновление и удаление. Для проверок потребуются Git и возможность создать ссылку на каталог во временной папке.</li><li>Открой снимок в браузере без сети. Отфильтруй задачи по исполнителю, сбрось фильтры, найди точный ID, открой зависимость и ссылку на контракт. Повтори на узком экране. После изменения состояния пересобери снимок и сверь колонку и счётчики.</li><li>Связанные материалы — <span class="ref" title="../../management/tasks/ROOM-005.md">ROOM-005</span>, <span class="ref" title="../decisions/ADR-002.md">ADR-002</span> и <span class="ref" title="../../documentation/user/start.md">руководство</span>.</li></ul></div></div>
+ </details></section>
+</div>
+</div>
+</div>
+<div class="notes"><h2>Две связи, которые легко пропустить</h2>
+<div class="cases">
+<article><h3>Какой пример имеется в виду?</h3><p>Строка «Пример выше» в контракте отсылает к образцу карточки в разделе «Формат». Их можно прочитать рядом.</p><button data-compare="1,2">Сопоставить два раздела →</button></article>
+<article><h3>Можно ли заменить снимок?</h3><p>Порядок замены описан в «Как проходит сборка». Условие об изменённом вручную HTML находится в «Совместимости с установщиком».</p><button data-compare="3,4">Сопоставить два раздела →</button></article></div></div>
+<footer>Пример по версии 2c20121 · Только для обсуждения. Метки показаны в копиях текста. <a href="rules-registry.md" target="_blank" rel="noopener">Пробный реестр ↗</a></footer>
+</main><dialog id="doc0" aria-labelledby="heading0"><div class="modal">
+ <div class="modalbar"><div><h2 id="heading0">Контракт · пример разметки</h2><div class="path">architecture/contracts/room-board.md</div></div><button data-close>Закрыть ×</button></div>
+ <pre class="source"># Контракт v1 · Карточки, отчёты и локальная доска
+
+Согласован 15 декабря 2026 года для [ROOM-004](../../management/tasks/ROOM-004.md) и [ROOM-005](../../management/tasks/ROOM-005.md) по [ADR-002](../decisions/ADR-002.md). Основной чат ведёт Markdown. Исполнители читают карточку из основной ветки. Установщик указывает соглашение в блоке Room в AGENTS.md. Доска читает файлы проекта.
+
+## Идентификаторы
+
+ID действует в одном репозитории. В самом Room продолжаем `ROOM-NNN`. В новой внешней установке используем `TASK-NNN`. Прежние установки при обновлении сохраняют `ROOM`, старые документы и ссылки не переименовываем. Основной чат выбирает номер на единицу больше максимального среди обоих префиксов, минимум три цифры, начиная с 001. При смешанном наборе показываем все полные ID, в том числе с одинаковыми номерами. Префикс указан в AGENTS.md, ветка проекта сохраняется. Общего реестра проектов нет.
+
+Дополнение v1 от 15 декабря по вопросу миграции. В подключённом проекте `update --task-prefix=TASK` меняет только правило для будущих задач. После ROOM-021 следующая карточка — TASK-022. При повторном `update` выбор сохраняется в манифесте, `update --task-prefix=ROOM` возвращает прежнее обозначение. С `--dry-run` только показываем план. Другие значения отклоняются до записи. Тип работы при необходимости указываем в заголовке. PROP и ADR имеют собственные номера.
+
+<b class="tag">&lt;!-- rule --&gt;</b>
+## Формат
+
+Карточка находится в `management/tasks/&lt;ID&gt;.md`, отчёт при необходимости в `testing/reports/&lt;ID&gt;.md`. В начале карточки оставляем прежний формат, например
+
+```md
+# TASK-012 — Показать заголовки пустого экспорта
+
+- **Состояние** — TODO
+- **Исполнитель** — свободно
+- **Приоритет и зависимости** — обычный, после [TASK-011](TASK-011.md)
+- **Резерв** — нет
+```
+
+Четыре состояния — `TODO`, `IN_PROGRESS`, `REVIEW`, `DONE`. Резерв действует в двух средних состояниях. Сохраняем текст условий, без автоматического назначения по ссылкам. У старых карточек без резерва сохраняем доступ к границам задачи. Заголовки остального текста могут различаться. В новых карточках «Передача» содержит текущее состояние, «Результат» — реализацию, подтверждённый эффект, доступность и ограничения. Относительные Markdown-ссылки на отчёт, контракт, решение, модуль и другие карточки разрешаются от исходного документа. Связанные материалы ссылаются обратно по ID. Проверяющий не пишет файлы. Подробности ревью и возвратов переносит основной чат, сохраняя отчёт разработчика и предыдущие проверки.
+
+<b class="tag">&lt;!-- rule --&gt;</b>
+## Запуск и проверка
+
+В основной копии из корня проекта после изменения карточек основной чат выполняет `node .room/board.cjs`. Команда обновляет только локальный `.room/board.html`, исключённый из Git. Вход — текущие файлы на диске, в том числе ещё не закоммиченные правки. В другой копии снимок относится к её содержимому. Доску открывают с диска и обновляют после пересборки. Сети, сервера, установки пакетов и фонового процесса нет.
+
+| Сценарий | Ожидание |
+|---|---|
+| Пример выше, TASK-011 закрыта | TASK-012 в TODO, связь с TASK-011 доступна. Счётчик закрытых равен одному из двух |
+| Смена статуса на REVIEW и пересборка | Задача перемещена, видны исполнитель и резерв, фильтры работают локально |
+| Нет карточек или старый формат | Понятное пустое состояние либо сводка доступных данных без миграции |
+| Неизвестный статус, битая ссылка, текст с HTML | Проблема видна, статус не придумывается, нет исполнения разметки и выхода за пределы проекта по ссылке |
+
+При ошибке генерации сообщить причину, сохранить карточки и предыдущий снимок. Работу по Markdown можно продолжать. Изменения формата согласует основной чат с авторами шаблона, установщика и доски. Совместимость проверяем на прежних карточках и при обновлении установленного проекта.</pre>
+ </div></dialog><dialog id="doc1" aria-labelledby="heading1"><div class="modal">
+ <div class="modalbar"><div><h2 id="heading1">Модуль · пример разметки</h2><div class="path">architecture/modules/room-board.md</div></div><button data-close>Закрыть ×</button></div>
+ <pre class="source"># Модуль · Локальная доска Room
+
+## Назначение и границы
+
+[Генератор](../../.room/board.cjs) собирает доступную без сети сводку из карточек текущей рабочей копии. Для актуального состояния запусти `node .room/board.cjs` из корня основной копии на Node.js 18 или новее. Открой `.room/board.html` с диска и обнови страницу после следующей сборки. Изменения статусов, назначений, резерва и зависимостей остаются в ведении основного чата.
+
+## Интерфейсы и зависимости
+
+| Вход или действие | Где определено | Результат |
+|---|---|---|
+| Карточки Markdown в UTF-8 | [Контракт v1](../contracts/room-board.md) и [шаблон](../../.room/templates/task.md) | Полные ID из имён файлов, четыре колонки, доля готовых задач, сведения о работе и ссылки |
+| Пересборка | [Генератор](../../.room/board.cjs) и [исключения Git](../../.room/.gitignore) | Один локальный снимок со встроенными стилями и скриптом, без сторонних пакетов |
+| Установка, обновление и снятие | [Установщик](../../setup.cjs) и [руководство](../../README.md#как-установить-room-в-свой-проект) | Генератор и исключения входят в поставку, снимок остаётся локальным |
+
+<b class="tag">&lt;!-- rule --&gt;</b>
+## Как проходит сборка
+
+1. Генератор читает с диска файлы `management/tasks/ROOM-NNN.md` и `TASK-NNN.md`, включая незакоммиченные правки. Учитывает номера от трёх цифр. Одноимённые номера разных префиксов остаются разными задачами. При отсутствии карточек показывает подсказку.
+2. Заголовок и поля в начале карточки задают сводку. Неизвестные и пропущенные состояния показаны отдельно. Общий прогресс учитывает все карточки. Поиск по полному ID выбирает именно эту задачу. Поиск по фрагменту текста, исполнителю и состоянию меняет число видимых задач и счётчики колонок.
+3. Подробности открываются по нажатию на задачу. Резерв действует при `IN_PROGRESS` и `REVIEW`. У прежних задач границы можно прочитать в исходных разделах. Например, ссылка на `TASK-011` в условиях `TASK-012` открывает первую карточку. Если она закрыта и больше задач нет, на доске видно «Готово 1 из 2».
+4. Разметку HTML генератор экранирует. Встроенный скрипт разрешён по контрольной сумме. Простые Markdown-ссылки разрешаются относительно исходной карточки. Переход разрешён только на существующий Markdown-файл внутри проекта без файловых ссылок в пути. Недоступные документы и внешние адреса отмечены предупреждением. Локальные пути к исходникам показаны текстом. Поддержка полного синтаксиса Markdown не предусмотрена.
+5. Готовый временный файл заменяет снимок переименованием. При ошибке команда возвращает ненулевой код и сообщает причину. Карточки и предыдущий снимок сохраняются. Перед повтором устрани причину, например сохрани собственный HTML под другим именем.
+
+<b class="tag">&lt;!-- rule --&gt;</b>
+## Совместимость с установщиком
+
+Новая установка записывает `taskPrefix: &quot;TASK&quot;` в `.room/installation.json` формата 1. Для прежней записи без поля действует `ROOM`. При `update --task-prefix=TASK` меняется правило в блоке Room в `AGENTS.md` и выбор сохраняется при следующих обновлениях. После `ROOM-021` следующей будет `TASK-022`. Команда `update --task-prefix=ROOM` возвращает прежний префикс. Номер выбирает основной чат. Ветка, карточки и отчёты сохраняются. С `--dry-run` виден план без записи.
+
+Установщик проверяет конфликты путей и контрольные суммы управляемых файлов до записи. Снимок не входит в манифест. Первая строка содержит SHA-256 остального HTML с окончаниями строк LF. Генератор не заменяет изменённый снимок. При `remove` установщик самостоятельно проверяет эту же сумму и удаляет нетронутый снимок. Изменённый HTML остаётся с предупреждением. После снятия исключений Git проверь, что личные данные из снимка не попадают в коммит.
+
+<b class="tag">&lt;!-- rule --&gt;</b>
+## Как проверить изменение
+
+- Выполни `node --test testing/tests/room-board.test.cjs testing/tests/room-setup.test.cjs`. Тесты создают временные проекты, проверяют старые и новые карточки, ошибки, выход за границы через ссылки, обновление и удаление. Для проверок потребуются Git и возможность создать ссылку на каталог во временной папке.
+- Открой снимок в браузере без сети. Отфильтруй задачи по исполнителю, сбрось фильтры, найди точный ID, открой зависимость и ссылку на контракт. Повтори на узком экране. После изменения состояния пересобери снимок и сверь колонку и счётчики.
+- Связанные материалы — [ROOM-005](../../management/tasks/ROOM-005.md), [ADR-002](../decisions/ADR-002.md) и [руководство](../../documentation/user/start.md).</pre>
+ </div></dialog><script>(function app35(){
+ const $=id=>document.getElementById(id);
+ const qa=s=>Array.from(document.querySelectorAll(s));
+ const items=qa('.piece'),list=$('pane'), fragments=qa('.fragment');
+ let joint=false, pair=null;
+ const fold=s=>s.toLowerCase().replaceAll('ё','е');
+ function highlight(text,query){
+   for(const node of Array.from(text.querySelectorAll('mark')))node.replaceWith(document.createTextNode(node.textContent));
+   text.normalize();
+   if(!query)return;
+   const walker=document.createTreeWalker(text,NodeFilter.SHOW_TEXT);
+   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+   for(const node of nodes){
+     const raw=node.nodeValue, lower=fold(raw);
+     if(!lower.includes(query))continue;
+     const out=document.createDocumentFragment();let start=0,at=lower.indexOf(query);
+     while(at!==-1){
+       out.append(raw.slice(start,at));const m=document.createElement('mark');
+       m.textContent=raw.slice(at,at+query.length);out.append(m);
+       start=at+query.length;at=lower.indexOf(query,start);
+     }
+     out.append(raw.slice(start));node.replaceWith(out);
+   }
+ }
+ function updateStyle(){
+   for(const b of fragments){
+     const d=$('r'+b.dataset.to);
+     b.setAttribute('aria-pressed',String(d.open&&!d.hidden));
+   }
+ }
+ function filter(){
+   const key=fold($('q').value.trim());
+   let n=0;
+   for(const el of items){
+     const body=el.querySelector('.md');
+     const name=el.querySelector('.name');
+     const file=el.parentElement.querySelector('.subtitle');
+     const keywords=[body.textContent,name.querySelector('.plain').textContent,file.textContent];
+     if(joint)keywords.push(name.querySelector('b.alias').textContent,document.querySelector('.gtop').textContent);
+     el.hidden=pair?!pair.includes(el.dataset.n):!keywords.some(v=>fold(v).includes(key));
+     if(!el.hidden)n++;
+     if(key||pair)el.open=!el.hidden;
+     highlight(body,key);highlight(name,key);
+   }
+   for(const box of qa('.pieces'))box.hidden=!box.querySelector('.piece:not([hidden])');
+   document.querySelector('.nothing').hidden=n!==0;
+   $('count').textContent=pair?'Сравнение · 2 из 5':n+' из 5';
+   qa('[data-search]').forEach(b=>b.setAttribute('aria-pressed',String(!!key&&fold(b.dataset.search)===key)));
+   list.scrollTop=0;updateStyle();
+ }
+ function mode(which){
+   joint=which==='joint';
+   document.body.classList.toggle('joint',joint);
+   document.querySelector('.group').hidden=!joint;
+   qa('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===which)));
+   $('explain').textContent=joint?'Те же пять разделов собраны в одну группу. Её название, адресатов и состав задаёт отдельная строка в пробном реестре.':'Пять меток выделяют разделы в двух файлах. Названия и границы записей задают заголовки Markdown.';
+   filter();
+ }
+ function bring(){
+   const rect=list.getBoundingClientRect();
+   if(rect.top<0||rect.top>innerHeight*.45)document.querySelector('.board').scrollIntoView({block:'start'});
+ }
+ document.addEventListener('click',ev=>{
+   const b=ev.target.closest('button');
+   if(!b)return;
+   const data=b.dataset;
+   if(data.mode)mode(data.mode);
+   if(data.open){const doc=$(data.open);doc.showModal();doc.querySelector('.source').scrollTop=0}
+   if('close' in data)b.closest('dialog').close();
+   if('search' in data){
+     pair=null;$('q').value=data.search;
+     if(!data.search)items.forEach(el=>el.open=false);
+     filter()
+   }
+   if(data.compare){pair=data.compare.split(',');$('q').value='';filter();bring()}
+   if(data.to){
+     pair=null;$('q').value='';filter();
+     const open=$('r'+data.to);
+     items.forEach(el=>el.open=el===open);updateStyle();
+     list.scrollTop+=open.getBoundingClientRect().top-list.getBoundingClientRect().top-6;bring()
+   }
+ });
+ $('q').addEventListener('input',()=>{pair=null;filter()});
+ items.forEach(el=>el.addEventListener('toggle',updateStyle));
+ mode('separate')
+})();</script></body></html>
