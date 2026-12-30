@@ -124,7 +124,7 @@ node ../Room-project/setup.cjs remove
 ## Куда заглянуть
 
 - [Руководство](documentation/user/start.md) — начать, сделать паузу, перенести методику в другой проект.
-- [Карточки проекта](management/tasks/) · [Процесс работы](.room/workflows/task.md) · [Инструкции для агентов](AGENTS.md).
+- [Бэклог идей Room](management/proposals/room/README.md) · [Карточки проекта](management/tasks/) · [Процесс работы](.room/workflows/task.md) · [Инструкции для агентов](AGENTS.md).
 - [Целевая структура](architecture/README.md) · [Основа Room](architecture/decisions/ADR-001.md) · [Субагенты и доска](architecture/decisions/ADR-002.md) · [Все варианты и причины выбора](knowledge/lessons-learned/room-history.md).
 - [План испытания](testing/plans/pilot.md) — как сравнить параллельную работу с обычным чатом.
 
