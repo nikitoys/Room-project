@@ -3,3 +3,4 @@
 - documentation/
 - architecture/
 - knowledge/
+- .room/guide/
