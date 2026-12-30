@@ -82,6 +82,8 @@ function sections(file, warnings, docs) {
     const mark = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
     if (fence) {
       if (mark?.[1].startsWith(fence.mark) && !mark[2].trim()) fence = null;
+    } else if (file === "AGENTS.md" && (line === "<!-- room:start -->" || line === "<!-- room:end -->")) {
+      lines[i] = ""; // Не включаем метки установки в текст, сохраняем номера строк.
     } else if (mark) {
       fence = { mark: mark[1], line: i + 1 };
     } else {

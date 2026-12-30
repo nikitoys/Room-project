@@ -8,9 +8,18 @@ const { execFileSync } = require("node:child_process");
 
 const manifest = ".room/installation.json";
 const generator = ".room/board.cjs";
-const snapshot = ".room/board.html";
+const snapshots = {
+  board: ".room/board.html",
+  rules: ".room/rules-index.md",
+  docs: ".room/docs-index.md",
+};
+const inventories = {
+  ".room/rules-sources.md": "# Источники правил\n\n- AGENTS.md\n- .room/roles/\n- .room/workflows/\n",
+  ".room/docs-sources.md": "# Источники документации\n\n- .room/guide/\n",
+};
 const files = [
   generator, ".room/release.cjs", ".room/.gitignore",
+  ".room/guide/README.md", ".room/guide/setup.md", ".room/guide/work.md", ".room/guide/release.md",
   ".room/roles/main.md", ".room/roles/developer.md", ".room/roles/reviewer.md",
   ".room/workflows/task.md", ".room/workflows/documentation.md",
   ".room/templates/task.md", ".room/templates/contract.md", ".room/templates/module.md",
@@ -18,7 +27,7 @@ const files = [
   ".room/templates/proposal.md", ".room/templates/report.md", ".agents/skills/room/SKILL.md",
 ];
 const dirs = [".room", ".agents", ".agents/skills", ".agents/skills/room",
-  ".room/roles", ".room/templates", ".room/workflows"];
+  ".room/roles", ".room/templates", ".room/workflows", ".room/guide"];
 const start = "<!-- room:start -->";
 const end = "<!-- room:end -->";
 const stat = file => fs.lstatSync(file, { throwIfNoEntry: false });
@@ -52,11 +61,17 @@ function instructions(branch, taskPrefix) {
     "- [Разработка](.room/roles/developer.md) работает в отдельном worktree.",
     "- [Проверка](.room/roles/reviewer.md) независимо проверяет конкретный коммит без правок.",
     "",
-    "После изменения карточек основной чат обновляет локальную доску из корня основной копии командой `node .room/board.cjs`. Открой `.room/board.html` с диска.",
     "Если в проекте есть room-release.json, следуй [порядку выпуска](.room/workflows/task.md#чистый-релиз). Выпускай версию только по явному поручению пользователя.",
     "Сохраняй чужие правки. Связь с другими чатами и слияние выполняй по явному поручению пользователя.",
     "",
-    "[Как обновить или отключить Room](https://github.com/nikitoys/Room-project#как-установить-room-в-свой-проект)",
+    "## Доска и индексы Room для основного чата",
+    "",
+    "1. В начале работы прочитай `.room/rules-index.md`. Сверяй требования и исключения с исходными правилами.",
+    "2. По необходимости находи документы в `.room/docs-index.md` и читай нужные разделы.",
+    "3. При переносе источников обновляй пути в `.room/rules-sources.md` или `.room/docs-sources.md`. Без соответствующего списка работай по исходникам, вкладка и индекс отключены.",
+    "4. После изменения карточек, правил, документации или списков запускай `node .room/board.cjs` из корня основной копии. Если нет `.room/board.html` или индекса подключённого списка, выполни команду до чтения индексов.",
+    "",
+    "[Руководство Room](.room/guide/README.md) · [Установка, обновление и удаление](.room/guide/setup.md)",
     end,
   ].join("\n");
 }
@@ -126,9 +141,18 @@ function cleanEmpty(created) {
   }
 }
 
+// Для remove достаточно самого setup.cjs. Код из проекта не загружаем.
+// Как в board.cjs, сверяем исходный текст локального снимка без нормализации строк.
+function isSnapshot(text, kind) {
+  const body = text.slice(text.indexOf("\n") + 1);
+  const sum = createHash("sha256").update(body).digest("hex");
+  return text.startsWith("<!-- Room " + kind + " " + sum + " -->\n");
+}
+
 /**
  * Устанавливает, обновляет или удаляет Room в текущем проекте. С --dry-run показывает только план.
  * При update ветка и префикс меняются только по флагам --use-current-branch и --task-prefix.
+ * Создаёт начальные списки источников один раз. Снимки собирают отдельно через node .room/board.cjs.
  * Ветки Git и room-release.json принадлежат проекту. Конфликт файлов прерывает операцию до записи.
  * @example main("update", "--use-current-branch", "--dry-run")
  */
@@ -155,6 +179,9 @@ function main(action, ...options) {
   if (raw !== null && (old?.format !== 1 || !old.agents || !Array.isArray(old.createdDirs)
       || typeof old.branch !== "string" || !old.branch || /[\r\n`]/.test(old.branch)
       || (Object.hasOwn(old, "taskPrefix") && !["ROOM", "TASK"].includes(old.taskPrefix))
+      || (Object.hasOwn(old, "inventories") && (!old.inventories || typeof old.inventories !== "object"
+        || Array.isArray(old.inventories) || Object.entries(old.inventories).some(([file, sum]) =>
+          !Object.hasOwn(inventories, file) || typeof sum !== "string" || !/^[a-f0-9]{64}$/.test(sum))))
       || !old.files || Object.keys(old.files).some(file => !files.includes(file)))) {
     throw Error("Неизвестный формат " + manifest + ". Проверь версию установщика и файл в Git.");
   }
@@ -167,7 +194,7 @@ function main(action, ...options) {
   const createdDirs = dirs.filter(dir => missing.includes(dir) || old?.createdDirs.includes(dir));
   const previous = old ? old.taskPrefix ?? "ROOM" : "TASK";
   const taskPrefix = extra[0]?.split("=")[1] ?? previous;
-  const next = { format: 1, branch, taskPrefix, createdDirs, files: {} };
+  const next = { format: 1, branch, taskPrefix, createdDirs, files: {}, inventories: {} };
   const changes = [];
   function plan(file, before, after) {
     if (before !== after) changes.push({ file, before, after });
@@ -185,18 +212,36 @@ function main(action, ...options) {
     if (!remove) next.files[file] = hash(source);
     if (remove || !owned || next.files[file] !== old.files[file]) plan(file, local, source);
   }
-  if (stat(snapshot)) {
-    if (!Object.hasOwn(old?.files ?? {}, generator)) {
-      if (!remove) throw Error("Уже есть файл проекта: " + snapshot);
-    } else if (remove) {
-      // Снимок локален и меняется при каждой сборке. Его нет в манифесте.
-      const content = read(snapshot);
-      // Для remove достаточно самого setup.cjs. Код из проекта не загружаем.
-      const body = content.slice(content.indexOf("\n") + 1);
-      const mark = "<!-- Room board " + hash(body) + " -->";
-      if (content.split(/\r?\n/, 1)[0] === mark) plan(snapshot, content, null);
-      else console.warn("Сохраняю изменённый " + snapshot + ". После удаления исключений Git проверь git status.");
+  // Поле inventories появляется при первом подключении каталогов. Даже пустое
+  // поле означает, что владелец уже мог удалить списки, отключив вкладки.
+  for (const [file, initial] of Object.entries(inventories)) {
+    const local = read(file);
+    if (!remove && !old?.inventories && local === null) {
+      plan(file, null, initial);
+      next.inventories[file] = hash(initial);
+    } else if (local !== null && old?.inventories?.[file] === hash(local)) {
+      if (remove) plan(file, local, null);
+      else next.inventories[file] = old.inventories[file];
     }
+  }
+  for (const [kind, file] of Object.entries(snapshots)) {
+    if (!stat(file)) continue;
+    if (!Object.hasOwn(old?.files ?? {}, generator)) {
+      if (!remove) throw Error("Уже есть файл проекта: " + file);
+      continue;
+    }
+    // В прежней установке генератор уже мог собрать индексы по своим спискам проекта.
+    if (!remove) {
+      if (kind !== "board" && !old.inventories && !isSnapshot(read(file), kind)) {
+        throw Error("Уже есть файл проекта: " + file);
+      }
+      continue;
+    }
+    if (kind !== "board" && !old.inventories) continue;
+    let text;
+    try { text = read(file); } catch { /* Сохраняем нечитаемый или чужой файл. */ }
+    if (text && isSnapshot(text, kind)) plan(file, text, null);
+    else console.warn("Сохраняю изменённый " + file + ". После удаления исключений Git проверь git status.");
   }
   const rules = read("AGENTS.md");
   plan("AGENTS.md", rules, agents(rules, old, next, remove));
@@ -207,10 +252,12 @@ function main(action, ...options) {
   if (!remove) console.log("Префикс новых задач:", previous === taskPrefix ? taskPrefix : previous + " → " + taskPrefix);
   for (const { file, before, after } of changes) console.log(after === null ? "-" : before === null ? "+" : "~", file);
   if (options.includes("--dry-run")) return console.log("Предпросмотр. Файлы не изменены.");
-  if (!changes.length) return console.log("Изменений нет.");
-  apply(changes, missing);
-  if (remove) cleanEmpty(createdDirs);
-  console.log("Готово. Проверь git status и сохрани нужные изменения в Git.");
+  if (changes.length) {
+    apply(changes, missing);
+    if (remove) cleanEmpty(createdDirs);
+    console.log("Готово. Проверь git status и сохрани нужные изменения в Git.");
+  } else console.log("Изменений нет.");
+  if (!remove) console.log("Выполни node .room/board.cjs из корня проекта и открой .room/board.html. Руководство — .room/guide/README.md.");
 }
 
 try {

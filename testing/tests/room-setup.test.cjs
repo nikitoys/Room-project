@@ -14,6 +14,11 @@ const agents = "AGENTS.md";
 const generator = ".room/board.cjs";
 const release = ".room/release.cjs";
 const board = ".room/board.html";
+const rulesList = ".room/rules-sources.md";
+const docsList = ".room/docs-sources.md";
+const rulesIndex = ".room/rules-index.md";
+const docsIndex = ".room/docs-index.md";
+const guides = [".room/guide/README.md", ".room/guide/setup.md", ".room/guide/work.md", ".room/guide/release.md"];
 const manifest = ".room/installation.json";
 const previous = [
   ".room/roles/main.md", ".room/roles/developer.md", ".room/roles/reviewer.md",
@@ -21,7 +26,7 @@ const previous = [
   ".room/templates/proposal.md", ".room/templates/report.md", skill,
 ];
 const additions = [
-  generator, release, ".room/.gitignore",
+  generator, release, ".room/.gitignore", ...guides,
   ".room/templates/contract.md", ".room/templates/module.md",
   ".room/templates/function.md", ".room/workflows/documentation.md",
 ];
@@ -149,6 +154,8 @@ test("Обновление прежней установки добавляет 
   assert.ok(updated[agents].includes("(.room/workflows/documentation.md)"));
   assert.ok(updated[agents].includes("management/tasks/ROOM-NNN.md"));
   assert.equal(JSON.parse(updated[manifest]).taskPrefix, "ROOM");
+  assert.match(updated[rulesList], /- AGENTS\.md/);
+  assert.match(updated[docsList], /- \.room\/guide\//);
   run("remove");
   assert.deepEqual(files(), { ...docs, [agents]: "До\nПосле\n" });
 });
@@ -208,7 +215,9 @@ test("Установку можно обновить и снять в новом
   git("-c", "core.autocrlf=input", "add", "--", agents, "product.txt", ".room", skill);
   git("-c", "user.name=Room test", "-c", "user.email=room@example.invalid", "commit", "-qm", "Install Room");
   const clone = target("../clone");
-  git("clone", "--no-hardlinks", "-q", "-c", "core.autocrlf=true", ".", clone);
+  const bundle = target("../project.bundle");
+  git("bundle", "create", bundle, "HEAD", "main");
+  git("clone", "-q", "-b", "main", "-c", "core.autocrlf=true", bundle, clone);
   fs.appendFileSync(source(template), "\nНовый раздел\n");
   execFileSync(process.execPath, [source("setup.cjs"), "update"], { cwd: clone });
   assert.match(read(join(clone, template)), /Новый раздел/);
@@ -343,7 +352,7 @@ test("Снимок игнорируется Git, не поставляется, 
 
 test("При совпадении имён доски обновление прежней установки ничего не меняет", t => {
   const { run, write, target } = previousInstallation(t);
-  for (const path of [generator, ".room/.gitignore", board]) {
+  for (const path of [generator, ".room/.gitignore", board, rulesIndex, docsIndex, ...guides]) {
     write(path, "Файл проекта");
     run("update", { fails: true });
     fs.unlinkSync(target(path));
@@ -363,4 +372,129 @@ test("Установщик защищает правки генератора, �
   const changed = files()[board];
   assert.match(run("remove"), /Сохраняю изменённый/);
   assert.deepEqual(files(), { [board]: changed });
+});
+
+test("Чистая установка готовит все вкладки, сборка читает только местные источники", t => {
+  const { run, files, source, target, git, build } = fixture(t);
+  for (const file of [rulesList, docsList, rulesIndex, docsIndex]) fs.writeFileSync(source(file), "Чужая копия");
+  fs.writeFileSync(target("README.md"), "# Проект\nЛичные заметки");
+  const preview = run("install", { dry: true });
+  for (const file of [...guides, rulesList, docsList]) assert.ok(preview.includes("+ " + file));
+  assert.match(run("install"), /node \.room\/board\.cjs/);
+  const initial = files();
+  for (const file of [board, rulesIndex, docsIndex]) assert.equal(initial[file], undefined);
+  for (const file of [rulesList, docsList, rulesIndex, docsIndex, guides[0]]) assert.ok(initial[agents].includes(file));
+  assert.equal(initial[rulesList], "# Источники правил\n\n- AGENTS.md\n- .room/roles/\n- .room/workflows/\n");
+  assert.equal(initial[docsList], "# Источники документации\n\n- .room/guide/\n");
+  build();
+  const built = files();
+  for (const file of [rulesIndex, docsIndex]) {
+    assert.equal(git("check-ignore", file).trim(), file);
+    assert.doesNotMatch(built[file], /Обзор неполный/);
+  }
+  for (const tab of ["tasks", "rules", "docs"]) assert.ok(built[board].includes('href="#' + tab + '"'));
+  assert.match(built[rulesIndex], /## AGENTS.md\n- Room\n- Доска и индексы/);
+  assert.match(built[rulesIndex], /## .room\/roles\/developer.md/);
+  for (const file of guides) assert.ok(built[docsIndex].includes("## " + file));
+  assert.match(built[board], /Строки 2–/);
+  assert.doesNotMatch(built[board], /Личные заметки|Чужая копия/);
+  const rules = built[board].split('<div id="docs-panel"')[0];
+  assert.doesNotMatch(rules, /room:start|room:end/);
+  assert.match(run("update"), /node \.room\/board\.cjs/);
+  assert.deepEqual(files(), built);
+  fs.appendFileSync(source(guides[0]), "\n## Правки руководства\nПроба\n");
+  run("update");
+  build();
+  assert.match(files()[docsIndex], /Правки руководства/);
+  fs.unlinkSync(source(generator));
+  const removal = run("remove", { dry: true });
+  for (const file of [board, rulesList, docsList, rulesIndex, docsIndex]) assert.ok(removal.includes("- " + file));
+  run("remove");
+  assert.deepEqual(files(), { "README.md": "# Проект\nЛичные заметки" });
+});
+
+test("Посторонний текст до заголовка виден в предупреждениях, метки внутри примеров сохранены", t => {
+  const { run, target, files, build } = fixture(t);
+  run("install");
+  const local = "Примечание\n# Пример\n~~~md\n<!-- room:start -->\n<!-- room:end -->\n~~~\n";
+  fs.writeFileSync(target(agents), local + read(target(agents)));
+  build();
+  const html = files()[board];
+  assert.match(html, /AGENTS\.md:1.*текст до первого заголовка/);
+  assert.match(html, /&lt;!-- room:start --&gt;/);
+  assert.match(html, /&lt;!-- room:end --&gt;/);
+  assert.match(html, /Строки 8–/);
+});
+
+test("Существующие списки остаются у проекта, даже если совпадают с начальными", t => {
+  const { run, write, files, build } = previousInstallation(t);
+  const existing = {
+    [docsList]: "# Справка\n- handbook/\n", "handbook/start.md": "# Своё руководство\nС первого шага",
+    [rulesList]: "# Источники правил\n\n- AGENTS.md\n- .room/roles/\n- .room/workflows/\n",
+  };
+  for (const [file, text] of Object.entries(existing)) write(file, text);
+  run("update");
+  build();
+  assert.match(files()[docsIndex], /handbook\/start\.md/);
+  assert.doesNotMatch(files()[docsIndex], /\.room\/guide/);
+  run("update");
+  run("remove");
+  assert.deepEqual(files(), { ...existing, [agents]: "До\nПосле\n" });
+});
+
+test("Обновление прежнего генератора принимает уже собранный индекс и защищает чужой файл", t => {
+  const { run, files, target, build } = fixture(t);
+  run("install");
+  const old = JSON.parse(read(target(manifest)));
+  delete old.inventories;
+  fs.writeFileSync(target(manifest), JSON.stringify(old));
+  build();
+  const before = files();
+  fs.writeFileSync(target(docsIndex), "Чужой файл");
+  run("update", { fails: true });
+  fs.writeFileSync(target(docsIndex), before[docsIndex]);
+  run("update");
+  assert.equal(files()[docsIndex], before[docsIndex]);
+  run("remove");
+  assert.deepEqual(files(), { [docsList]: before[docsList], [rulesList]: before[rulesList] });
+});
+
+test("Обновление сохраняет настройку списка и отключение вкладки", t => {
+  const { run, files, target, build } = fixture(t);
+  run("install");
+  build();
+  const local = "# Справка\n- manual.md\n";
+  fs.writeFileSync(target(docsList), local);
+  fs.writeFileSync(target("manual.md"), "# Подсказка\nДля владельца");
+  fs.unlinkSync(target(rulesList));
+  run("update", { dry: true });
+  run("update");
+  run("update");
+  build();
+  const updated = files();
+  assert.equal(updated[rulesList], undefined);
+  assert.equal(updated[rulesIndex], undefined);
+  assert.doesNotMatch(updated[board], /href="#rules"/);
+  assert.match(updated[docsIndex], /manual\.md/);
+  assert.equal(updated[docsList], local);
+  run("remove");
+  assert.deepEqual(files(), { [docsList]: local, "manual.md": updated["manual.md"] });
+});
+
+test("Установщик сохраняет изменения списков и снимков и защищает местную правку руководства", t => {
+  const { run, files, target, build } = fixture(t);
+  run("install");
+  build();
+  const initial = files();
+  fs.appendFileSync(target(guides[0]), "\nСвой раздел\n");
+  run("update", { fails: true });
+  run("remove", { fails: true });
+  fs.writeFileSync(target(guides[0]), initial[guides[0]]);
+  fs.appendFileSync(target(rulesList), "- my-rules.md\n");
+  fs.writeFileSync(target(docsIndex), initial[docsIndex].replaceAll("\n", "\r\n"));
+  fs.appendFileSync(target(rulesIndex), "Личное");
+  const before = files();
+  run("remove", { dry: true });
+  run("remove");
+  assert.deepEqual(files(), { [rulesList]: before[rulesList], [rulesIndex]: before[rulesIndex], [docsIndex]: before[docsIndex] });
 });
